@@ -15,15 +15,13 @@
 		<PackageReference Include="Microsoft.Playwright.NUnit" Version="1.54.0" />
 		<PackageReference Include="NUnit" Version="4.3.2" />
 		<PackageReference Include="NUnit3TestAdapter" Version="5.0.0" />
+		<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.14" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<!-- Build the app whenever the tests are built, so the test run can start it without rebuilding.
 		     Build-order only: the app's assembly is not referenced. -->
-		<ProjectReference Include="..\risk.control.system\risk.control.system.csproj"
-		                  ReferenceOutputAssembly="false"
-		                  SkipGetTargetFrameworkProperties="true"
-		                  GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" />
+		<ProjectReference Include="..\risk.control.system\risk.control.system.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" />
 	</ItemGroup>
 
 	<ItemGroup>
