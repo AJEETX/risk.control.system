@@ -98,6 +98,7 @@
 
 
 	<ItemGroup>
+		<Folder Include="Infrastructure\" />
 		<Folder Include="Logs\" />
 		<Folder Include="wwwroot\uploads\" />
 	</ItemGroup>

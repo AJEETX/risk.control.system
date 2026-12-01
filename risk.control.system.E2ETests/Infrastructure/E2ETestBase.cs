@@ -11,7 +11,7 @@ public abstract class E2ETestBase : PageTest
     {
         BaseURL = TestSettings.BaseUrl,
         IgnoreHTTPSErrors = true, // local dev certificate
-        ViewportSize = new ViewportSize { Width = 1440, Height = 900 },
+        ViewportSize = new ViewportSize { Width = 1920, Height = 1080 },
         // The agent investigation page asks for the browser location.
         Permissions = new[] { "geolocation" },
         Geolocation = new Geolocation { Latitude = -37.8136f, Longitude = 144.9631f },
