@@ -94,7 +94,6 @@ jobs:
           app-name: '${{ env.APP_SERVICE_NAME }}'
           slot-name: 'Production'
           package: .
-          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_B8230710C65446CFA9F95CAFE779BBB4 }}
 
       - name: Add Deployment Summary Output
         run: |
