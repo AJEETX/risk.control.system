@@ -642,6 +642,7 @@ namespace risk.control.system.Services.Api
                     CaseWithPerson = a.SubStatus == CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.ASSIGNED_TO_AGENT,
                     Pincode = pincode.ToString(),
                     Company = a.ClientCompanyName,
+                    Status = a.SubStatus,
                     Document = await documentTask,
                     PersonPhoto = await customerPhotoTask,
                     PersonName = personName!,

@@ -33,6 +33,9 @@
             {
                 className: 'max-width-column-name', // Apply the CSS class,
                 targets: 8                      // Index of the column to style
+            }, {
+                className: 'max-width-column-name', // Apply the CSS class,
+                targets: 9                      // Index of the column to style
             },
             {
                 className: 'max-width-column-name', // Apply the CSS class,
@@ -143,13 +146,14 @@
             {
                 "data": "serviceType",
                 "mRender": function (data, type, row) {
-                    return '<span title="' + row.serviceType + '" data-bs-toggle="tooltip">' + data + '</span>'
+                    var sericeData = `${data} (${row.service})`;
+                    return '<span title="' + sericeData + '" data-bs-toggle="tooltip">' + sericeData + '</span>';
                 }
             },
             {
-                "data": "service",
+                "data": "status",
                 "mRender": function (data, type, row) {
-                    return '<span title="' + row.service + '" data-bs-toggle="tooltip">' + data + '</span>'
+                    return '<span title="' + data + '" data-bs-toggle="tooltip">' + data + '</span>'
                 }
             },
             {
