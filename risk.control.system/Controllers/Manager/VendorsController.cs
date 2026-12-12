@@ -1,5 +1,4 @@
 ﻿using AspNetCoreHero.ToastNotification.Abstractions;
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using risk.control.system.AppConstant;
@@ -18,7 +17,7 @@ namespace risk.control.system.Controllers.Manager
             INotyfService notifyService,
             IErrorNotifyService errorNotifyService,
              IHttpContextAccessor httpContextAccessor,
-            ILogger<VendorsController> logger) : Controller
+             ILogger<VendorsController> logger) : Controller
     {
         private readonly string _baseurl = $"{httpContextAccessor?.HttpContext?.Request.Scheme}://{httpContextAccessor?.HttpContext?.Request.Host.ToUriComponent()}{httpContextAccessor?.HttpContext?.Request.PathBase.ToUriComponent()}";
         private readonly IManageAgencyService _agencyCreateEditService = agencyCreateEditService;
@@ -53,7 +52,7 @@ namespace risk.control.system.Controllers.Manager
         public async Task<IActionResult> Create(Vendor model, string domainAddress)
         {
             var userEmail = HttpContext.User?.Identity?.Name!;
-            domainAddress = domainAddress.Replace("\n", "").Replace("\r", "").Trim();
+            domainAddress = domainAddress.Replace("\n", "").Replace("\r", "").Trim().ToLower();
             try
             {
                 if (!ModelState.IsValid)
@@ -72,10 +71,10 @@ namespace risk.control.system.Controllers.Manager
                     return View(model);
                 }
 
-                var result = await _agencyCreateEditService.CreateAsync(domainAddress, userEmail, model, _baseurl);
-                if (!result.Success)
+                var (Success, Errors) = await _agencyCreateEditService.CreateAsync(domainAddress, userEmail, model, _baseurl);
+                if (!Success)
                 {
-                    foreach (var error in result.Errors)
+                    foreach (var error in Errors)
                         ModelState.AddModelError(error.Key, error.Value);
                     _errorNotifyService.ShowErrorNotification(ModelState);
 
