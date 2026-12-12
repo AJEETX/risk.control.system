@@ -213,7 +213,7 @@ namespace risk.control.system.Services.Manager
             var agentPhoto = FindAgencyImage(imageFiles, row.AgencyEmail, AgencyAgentPhotoFileName)!.Value;
 
             var normalizedBsb = row.AgencyIFSCCode?.Trim().ToLowerInvariant();
-            var bankName = await GetBankName(row.AgencyCountryCode, normalizedBsb);
+            var bankName = await GetBankName(row.AgencyCountryCode, normalizedBsb!);
 
             if (bankName is null)
             {
