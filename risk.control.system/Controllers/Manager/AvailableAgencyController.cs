@@ -16,6 +16,7 @@ namespace risk.control.system.Controllers.Manager
     public class AvailableAgencyController(
             IManageAgencyService manageAgencyService,
             IEncryptionService encryptionService,
+            IAgencyBulkUploadService agencyBulkUploadService,
             IErrorNotifyService errorNotifyService,
             INavigationService navigationService,
             INotyfService notifyService,
@@ -24,6 +25,7 @@ namespace risk.control.system.Controllers.Manager
             ILogger<AvailableAgencyController> logger) : Controller
     {
         private readonly IEncryptionService _encryptionService = encryptionService;
+        private readonly IAgencyBulkUploadService _agencyBulkUploadService = agencyBulkUploadService;
         private readonly IManageAgencyService _manageAgencyService = manageAgencyService;
         private readonly IErrorNotifyService _errorNotifyService = errorNotifyService;
         private readonly INavigationService _navigationService = navigationService;
@@ -38,13 +40,32 @@ namespace risk.control.system.Controllers.Manager
         }
 
         [Breadcrumb("Available Agencies")]
-        public IActionResult Agencies()
+        public async Task<IActionResult> Agencies()
         {
-            return View();
+            var userEmail = User.Identity?.Name!;
+            var model = await _agencyBulkUploadService.GetUploadTemplateUrlAsync(userEmail);
+            return View(model);
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [RequestSizeLimit(25 * 1024 * 1024)]
+        public async Task<IActionResult> Upload(IFormFile file, CancellationToken cancellationToken)
+        {
+            var result = await _agencyBulkUploadService.UploadAsync(file, User.Identity?.Name, cancellationToken);
+            if (!result.IsSuccess)
+            {
+                var userEmail = User.Identity?.Name!;
+                var model = await _agencyBulkUploadService.GetUploadTemplateUrlAsync(userEmail, result.ErrorMessage);
+                return View(nameof(AvailableAgencyController.Agencies), model);
+            }
+
+            _notifyService.Success($"Successfully uploaded {result.UploadedAgencyCount} agencies.");
+            return RedirectToAction(nameof(AvailableAgencyController.Agencies), ControllerName<AvailableAgencyController>.Name);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Breadcrumb("Available Agencies")]
         public async Task<IActionResult> Agencies(List<string> vendors)
         {
             var userEmail = User.Identity?.Name!;
@@ -174,7 +195,6 @@ namespace risk.control.system.Controllers.Manager
             var encryptedId = _encryptionService.ProtectId(vendorId);
             return RedirectToAction(nameof(Profile), ControllerName<AvailableAgencyController>.Name, new { id = encryptedId });
         }
-
 
         [HttpPost]
         [ValidateAntiForgeryToken]

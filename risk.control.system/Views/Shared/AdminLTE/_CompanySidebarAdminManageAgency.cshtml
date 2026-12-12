@@ -48,6 +48,7 @@
 				   class="actual-link nav-link
 				@Url.MakeActiveClass("AvailableAgency", "Agencies")
 				@Url.MakeActiveClass("AvailableAgency", "Profile")
+				@Url.MakeActiveClass("AvailableAgency", "Upload")
 				@Url.MakeActiveClass("AvailableAgency", "Edit")
 				@Url.MakeActiveClass("AvailableAgency", "Delete")
 				@Url.MakeActiveClass("AvailableAgencyService", "Service")
@@ -59,19 +60,17 @@
 				@Url.MakeActiveClass("AvailableAgencyUser", "Edit")
 				@Url.MakeActiveClass("AvailableAgencyUser", "Delete")">
 				<i class="nav-icon fas fa-hand-pointer"></i>
-				<p>
-					Available Agencies
-				</p>
+				<p>Available Agencies</p>
 			</a>
 		</li>
+		
 		<li class="nav-item">
-			<a is-active-page asp-controller="Vendors" asp-action="Create" class="actual-link nav-link
+			<a asp-controller="Vendors" asp-action="Create" is-active-page class="actual-link nav-link
 				@Url.MakeActiveClass("Vendors", "Create")">
 				<i class="nav-icon fas fa-building"></i>
-				<p>
-					Add Agency
-				</p>
+				<p>Add Agency</p>
 			</a>
 		</li>
+		
 	}
 }

@@ -7,15 +7,12 @@ namespace risk.control.system.Models
     public abstract class AuditableIdentityContext : IdentityDbContext<ApplicationUser, ApplicationRole, long>
     {
         public IHttpContextAccessor httpContext;
-        private readonly IServiceProvider services;
 
-        public AuditableIdentityContext(DbContextOptions options, IHttpContextAccessor context, IServiceProvider services) : base(options)
+        public AuditableIdentityContext(DbContextOptions options, IHttpContextAccessor context) : base(options)
         {
             httpContext = context;
-            this.services = services;
         }
 
-        protected IDbContextFactory<ApplicationDbContext> _contextFactory => services.GetRequiredService<IDbContextFactory<ApplicationDbContext>>();
         public DbSet<Audit> AuditLogs { get; set; }
 
         public virtual async Task<int> SaveChangesAsync(string? userId = null, bool notseed = true)
@@ -31,8 +28,7 @@ namespace risk.control.system.Models
         private async Task OnBeforeSaveChanges(string? userId)
         {
             var userEmail = userId ?? httpContext?.HttpContext?.User?.Identity!.Name;
-            await using var _context = await _contextFactory.CreateDbContextAsync();
-            var companyUser = await _context.ApplicationUser.AsNoTracking().FirstOrDefaultAsync(u => u.Email == userEmail);
+            var companyUser = await Users.AsNoTracking().FirstOrDefaultAsync(u => u.Email == userEmail);
             ChangeTracker.DetectChanges();
             var auditEntries = new List<AuditEntry>();
             foreach (var entry in ChangeTracker.Entries())
