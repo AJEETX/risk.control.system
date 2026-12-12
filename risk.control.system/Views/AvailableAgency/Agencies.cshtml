@@ -1,4 +1,5 @@
-﻿@{
+﻿@model AgencyBulkUploadTemplate
+@{
 	ViewData["Title"] = "Available Agencies";
 }
 
@@ -7,6 +8,7 @@
 		<div class="card-header bg-secondary text-white text-center">
 			<h3 class="card-title"><i class="fas fa-hand-pointer"></i> Available Agencies</h3>
 		</div>
+        <partial name="_Upload" model="Model"/>
 		<form id="checkboxes" asp-action="Agencies" method="post" enctype="multipart/form-data">
 			@Html.AntiForgeryToken()
 			<div class="card-body">
@@ -70,4 +72,5 @@
 </section>
 @section Scripts {
 	<script src="~/js/manager/available-agencies.js"></script>
+	<script src="~/js/manager/upload-agencies.js"></script>
 }

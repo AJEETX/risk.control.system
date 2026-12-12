@@ -47,7 +47,7 @@ namespace risk.control.system.Services.Creator
                 IsManager = isManager,
                 UserCanCreate = licenseStatus.CanCreate,
                 HasClaims = licenseStatus.HasClaimsPending,
-                FileSampleIdentifier = companyUser.Country?.Code?.ToLower() ?? "default",
+                FileSampleIdentifier = $"~/headers/{companyUser.Country?.Code?.ToLower()}.zip",
                 LicenseStatus = licenseStatus,
                 ShouldSendTrialNotification = uploadId == 0 && companyUser.ClientCompany!.LicenseType == LicenseType.Trial
             };

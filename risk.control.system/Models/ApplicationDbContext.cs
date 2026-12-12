@@ -6,7 +6,7 @@ namespace risk.control.system.Models
 {
     public class ApplicationDbContext : AuditableIdentityContext
     {
-        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options, IHttpContextAccessor context, IServiceProvider services) : base(options, context, services)
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options, IHttpContextAccessor context) : base(options, context)
         {
         }
 
