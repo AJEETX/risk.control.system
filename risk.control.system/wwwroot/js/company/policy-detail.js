@@ -227,12 +227,21 @@ $(document).ready(function () {
     });
     var withdrawAskConfirmation = true;
     $('#withdraw-form').submit(function (e) {
+        var form = this;
+
         if (withdrawAskConfirmation) {
             e.preventDefault();
             $.confirm({
                 title: "Confirm withdrawal",
-                content: "Are you sure?",
-
+                content: function () {
+                    return '' +
+                        '<div class="mb-2">Are you sure you want to withdraw this case?</div>' +
+                        '<div class="form-group mb-0">' +
+                        '<label for="withdrawReasonInput" class="form-label small font-weight-bold">Reason / Remarks <span class="text-danger">*</span></label>' +
+                        '<textarea id="withdrawReasonInput" class="form-control form-control-sm" rows="2" maxlength="500" placeholder="Enter reason for withdrawal..."></textarea>' +
+                        '<div id="withdrawReasonError" class="text-danger small mt-1 d-none">Please enter a reason for withdrawal.</div>' +
+                        '</div>';
+                },
                 icon: 'fas fa-undo',
                 closeIcon: true,
                 type: 'red',
@@ -241,34 +250,49 @@ $(document).ready(function () {
                         text: "Withdraw",
                         btnClass: 'btn-danger',
                         action: function () {
+                            var reasonVal = (this.$content.find('#withdrawReasonInput').val() || '').trim();
+
+                            // Remove this check if reason is optional
+                            if (!reasonVal) {
+                                this.$content.find('#withdrawReasonError').removeClass('d-none');
+                                this.$content.find('#withdrawReasonInput').focus();
+                                return false;
+                            }
+
                             withdrawAskConfirmation = false;
+                            $('#withdrawReason').val(reasonVal);
 
                             $("body").addClass("submit-progress-bg");
-                            // Wrap in setTimeout so the UI
-                            // can update the spinners
                             setTimeout(function () {
                                 $(".submit-progress").removeClass("hidden");
                             }, 1);
-                            
-                            $('#submit-case').html("<i class='fas fa-sync fa-spin' aria-hidden='true'></i> Withdraw");
-                            disableAllInteractiveElements();
 
-                            $('#withdraw-form').submit();
+                            $('#submit-case').html("<i class='fas fa-sync fa-spin' aria-hidden='true'></i> Withdraw");
+                            if (typeof disableAllInteractiveElements === 'function') {
+                                disableAllInteractiveElements();
+                            }
+
                             var article = document.getElementById("article");
                             if (article) {
-                                var nodes = article.getElementsByTagName('*');
-                                for (var i = 0; i < nodes.length; i++) {
-                                    nodes[i].disabled = true;
+                                var controls = article.querySelectorAll('button, a, select, textarea, input:not([type="hidden"])');
+                                for (var i = 0; i < controls.length; i++) {
+                                    controls[i].disabled = true;
                                 }
                             }
+
+                            // Native form.submit() avoids re-entering jQuery submit and keeps #withdrawReason intact
+                            form.submit();
                         }
                     },
                     cancel: {
                         text: "Cancel",
-                        btnClass: 'btn-default'
+                        btnClass: 'btn-default',
+                        action: function () {
+                            $('#withdrawReason').val('');
+                        }
                     }
                 }
             });
         }
-    })
+    });
 });

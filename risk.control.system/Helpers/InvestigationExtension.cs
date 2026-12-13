@@ -12,26 +12,27 @@ namespace risk.control.system.Helpers
             if (caseTask.SubStatus == CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.WITHDRAWN_BY_COMPANY)
             {
                 style = "";
-                title = $"({caseTask.UpdatedBy}) {CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.WITHDRAWN_BY_COMPANY}";
-                return $"<sup><i class=\"fa fa-asterisk asterik-style{style}\" title=\"{title}\"></i></sup>" + contractNumber;
+                title = $"Company user: ({caseTask.UpdatedBy}) | {CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.WITHDRAWN_BY_COMPANY} : {caseTask.WithdrawReason}";
+                return $"{contractNumber} <sup><i class=\"fa fa-asterisk asterik-style{style}\" title=\"{title}\" data-bs-toggle=\"tooltip\" ></i></sup>";
             }
             else if (caseTask.SubStatus == CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.WITHDRAWN_BY_AGENCY)
             {
                 style = "";
-                title = $"Agency ({caseTask.UpdatedBy}) {CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.WITHDRAWN_BY_AGENCY}";
-                return $"<sup><i class=\"fa fa-asterisk asterik-style{style}\" title=\"{title}\"></i></sup>" + contractNumber;
+                title = $"Agency user: ({caseTask.UpdatedBy}) | {CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.WITHDRAWN_BY_AGENCY} : {caseTask.WithdrawReason}";
+                return $"{contractNumber}  <sup><i class=\"fa fa-asterisk asterik-style{style}\" title=\"{title}\" data-bs-toggle=\"tooltip\" ></i></sup>";
             }
+
             else if (caseTask.SubStatus == CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.REPLY_TO_ASSESSOR)
             {
                 style = "";
-                title = $"Agency ({caseTask.UpdatedBy}) {CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.REPLY_TO_ASSESSOR}";
-                return $"<sup><i class=\"fa fa-asterisk asterik-style{style}\" title=\"{title}\"></i></sup>" + contractNumber;
+                title = $"Agency user: ({caseTask.UpdatedBy}) | {CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.REPLY_TO_ASSESSOR}";
+                return $"{contractNumber} <sup><i class=\"fa fa-asterisk asterik-style{style}\" title=\"{title}\" data-bs-toggle=\"tooltip\" ></i></sup>";
             }
             else if (caseTask.SubStatus == CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.REQUESTED_BY_ASSESSOR)
             {
                 style = "";
-                title = $"Company ({caseTask.UpdatedBy}) {CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.REQUESTED_BY_ASSESSOR}";
-                return $"<sup><i class=\"fa fa-asterisk asterik-style{style}\" title=\"{title}\"></i></sup>" + contractNumber;
+                title = $"Company user: ({caseTask.UpdatedBy}) | {CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.REQUESTED_BY_ASSESSOR}";
+                return $"{contractNumber}  <sup><i class=\"fa fa-asterisk asterik-style{style}\" title=\"{title}\" data-bs-toggle=\"tooltip\" ></i></sup>";
             }
             return contractNumber;
         }

@@ -8,7 +8,7 @@ namespace risk.control.system.Services.Creator
 {
     public interface IWithdrawCaseService
     {
-        Task<(string, long)> WithdrawCaseByCompany(string userEmail, CaseTransactionModel model, long caseId);
+        Task<(string, long)> WithdrawCaseByCompany(string userEmail, long caseId, string withdrawReason);
         Task<(string, long)> WithdrawCaseByCompanyNew(string userEmail, WithdrawCaseRequest request);
     }
 
@@ -18,7 +18,7 @@ namespace risk.control.system.Services.Creator
         private readonly ILogger<WithdrawCaseService> _logger = logger;
         private readonly ITimelineService _timelineService = timelineService;
 
-        public async Task<(string, long)> WithdrawCaseByCompany(string userEmail, CaseTransactionModel model, long caseId)
+        public async Task<(string, long)> WithdrawCaseByCompany(string userEmail, long caseId, string withdrawReason)
         {
             try
             {
@@ -29,6 +29,7 @@ namespace risk.control.system.Services.Creator
                 var vendorId = caseTask!.VendorId;
                 var company = await _context.ClientCompany.FirstOrDefaultAsync(c => c.ClientCompanyId == caseTask.ClientCompanyId);
 
+                caseTask.WithdrawReason = withdrawReason;
                 caseTask.IsNew = true;
                 caseTask.Updated = DateTime.UtcNow;
                 caseTask.UpdatedBy = currentUser!.Email;

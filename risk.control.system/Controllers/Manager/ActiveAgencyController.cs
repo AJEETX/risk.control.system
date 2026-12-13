@@ -47,10 +47,10 @@ namespace risk.control.system.Controllers.Manager
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Agencies(List<string> vendors)
+        public async Task<IActionResult> Agencies(List<string> vendors, string? remarks)
         {
             var userEmail = User.Identity?.Name!;
-
+            remarks = remarks?.Trim(); // Trim the remarks to remove leading/trailing whitespace
             // Basic validation
             if (!ModelState.IsValid || vendors == null || vendors.Count == 0)
             {
@@ -68,7 +68,7 @@ namespace risk.control.system.Controllers.Manager
                 }
                 listOfAgencies.Add(agencyId);
             }
-            var (Success, Message) = await _companyAgencyService.DepanelAgenciesAsync(userEmail, listOfAgencies);
+            var (Success, Message) = await _companyAgencyService.DepanelAgenciesAsync(userEmail, listOfAgencies, remarks);
 
             if (Success)
             {

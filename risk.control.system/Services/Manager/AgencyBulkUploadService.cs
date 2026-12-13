@@ -19,7 +19,7 @@ namespace risk.control.system.Services.Manager
         Task<AgencyBulkUploadResult> UploadAsync(IFormFile file, string? actorEmail, CancellationToken cancellationToken = default);
     }
 
-    public sealed class AgencyBulkUploadService(
+    internal sealed class AgencyBulkUploadService(
         ApplicationDbContext context,
         UserManager<ApplicationUser> userManager,
         IFileStorageService fileStorageService,
@@ -348,6 +348,7 @@ namespace risk.control.system.Services.Manager
                     SelectedDistrictIds = serviceDistrict is null ? new List<long> { -1 } : new List<long> { serviceDistrict.DistrictId },
                     AllDistrictsCheckbox = serviceDistrict is null,
                     Price = price,
+                    UpdatedBy = vendor.UpdatedBy,
                     Updated = DateTime.UtcNow
                 });
             }

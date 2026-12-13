@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using risk.control.system.AppConstant;
+using risk.control.system.Helpers;
 using risk.control.system.Models;
 using risk.control.system.Services.Common;
 
@@ -13,6 +14,7 @@ namespace risk.control.system.Services.Api
         Task<object[]> GetEmpanelledAgencyNew(string userEmail, long caseId);
 
         Task<object[]> GetAvailableAgencies(string userEmail);
+        Task<object[]> GetPendingAgencies(string userEmail);
     }
 
     internal class CompanyAgencyApiService(
@@ -38,7 +40,7 @@ namespace risk.control.system.Services.Api
                 .Include(c => c.EmpanelledVendors).ThenInclude(v => v.Ratings)
                 .FirstOrDefaultAsync(c => c.ClientCompanyId == companyUser!.ClientCompanyId!.Value);
             if (company == null) return Array.Empty<object>();
-            var vendorTasks = company.EmpanelledVendors.Where(v => !v.Deleted).OrderByDescending(u => u.Updated).ThenBy(u => u.Name).Select(v => MapVendor(v, companyUser!, claimsCases));
+            var vendorTasks = company.EmpanelledVendors.Where(v => v.EmpanelStatus == EmpanelStatus.APPROVED && !v.Deleted).OrderByDescending(u => u.Updated).ThenBy(u => u.Name).Select(v => MapVendor(v, companyUser!, claimsCases));
             var result = await Task.WhenAll(vendorTasks);
             ResetVendorUpdateFlags(company.EmpanelledVendors);
             await _context.SaveChangesAsync(null, false);
@@ -52,7 +54,8 @@ namespace risk.control.system.Services.Api
             var company = await _context.ClientCompany.AsNoTracking().Include(c => c.EmpanelledVendors).FirstOrDefaultAsync(c => c.ClientCompanyId == companyUser!.ClientCompanyId);
 
             var availableVendors = await _context.Vendor
-                .Where(v => !company!.EmpanelledVendors.Contains(v) && !v.Deleted && v.CountryId == company.CountryId)
+                .Where(v => (v.EmpanelStatus == EmpanelStatus.CREATED || v.EmpanelStatus == EmpanelStatus.REJECTED || v.EmpanelStatus == EmpanelStatus.DEPANELED) &&
+                !company!.EmpanelledVendors.Contains(v) && !v.Deleted && v.CountryId == company.CountryId)
                 .Include(v => v.ApplicationUser).Include(v => v.Country).Include(v => v.PinCode).Include(v => v.District).Include(v => v.State).Include(v => v.VendorInvestigationServiceTypes)
                 .OrderByDescending(u => u.Updated).ThenBy(u => u.Name).ToListAsync();
             var result =
@@ -74,6 +77,8 @@ namespace risk.control.system.Services.Api
                         Updated = u.Updated.HasValue ? u.Updated.Value : u.Created,
                         UpdateBy = u.UpdatedBy,
                         Status = u.Status == VendorStatus.ACTIVE,
+                        EmpanelStatus = u.EmpanelStatus.GetEnumDisplayName(),
+                        ActionRemarks = u.ActionRemarks,
                         CanOnboard = u.VendorInvestigationServiceTypes != null &&
                         u.ApplicationUser != null &&
                         u.ApplicationUser.Count > 0 &&
@@ -89,7 +94,51 @@ namespace risk.control.system.Services.Api
             await _context.SaveChangesAsync(null, false);
             return awaitedResult;
         }
+        public async Task<object[]> GetPendingAgencies(string userEmail)
+        {
+            await using var _context = await _contextFactory.CreateDbContextAsync();
+            var companyUser = await _context.ApplicationUser.AsNoTracking().FirstOrDefaultAsync(c => c.Email == userEmail);
+            var company = await _context.ClientCompany.AsNoTracking().Include(c => c.EmpanelledVendors).FirstOrDefaultAsync(c => c.ClientCompanyId == companyUser!.ClientCompanyId);
 
+            var pendingVendors = await _context.Vendor
+                .Where(v => (v.EmpanelStatus == EmpanelStatus.PENDING) && company!.EmpanelledVendors.Contains(v) && !v.Deleted && v.CountryId == company.CountryId)
+                .Include(v => v.ApplicationUser).Include(v => v.Country).Include(v => v.PinCode).Include(v => v.District).Include(v => v.State).Include(v => v.VendorInvestigationServiceTypes)
+                .OrderByDescending(u => u.Updated).ThenBy(u => u.Name).ToListAsync();
+            var result =
+                pendingVendors?.Select(async u =>
+                {
+                    var documentImage = await _base64FileService.GetBase64FileAsync(u.DocumentUrl!, Applicationsettings.NO_IMAGE);
+                    return new
+                    {
+                        Id = _encryptionService.ProtectId(u.VendorId),
+                        Document = documentImage,
+                        Domain = u.Email,
+                        Name = u.Name,
+                        Address = u.Addressline,
+                        District = u.District!.Name,
+                        State = u.State!.Name,
+                        PinCode = $"{u.PinCode!.Name} - {u.PinCode.Code}",
+                        Country = u.Country!.Code,
+                        Flag = "/flags/" + u.Country.Code.ToLower() + ".png",
+                        Updated = u.Updated.HasValue ? u.Updated.Value : u.Created,
+                        UpdateBy = u.UpdatedBy,
+                        Status = u.Status == VendorStatus.ACTIVE,
+                        EmpanelStatus = u.EmpanelStatus,
+                        CanOnboard = u.VendorInvestigationServiceTypes != null &&
+                        u.ApplicationUser != null &&
+                        u.ApplicationUser.Count > 0 &&
+                        u.VendorInvestigationServiceTypes.Count > 0,
+                        VendorName = u.Email,
+                        IsUpdated = u.IsUpdated,
+                        LastModified = u.Updated,
+                        Deletable = u.CreatedUser == userEmail
+                    };
+                });
+            var awaitedResult = await Task.WhenAll(result!);
+            pendingVendors?.ToList().ForEach(u => u.IsUpdated = false);
+            await _context.SaveChangesAsync(null, false);
+            return awaitedResult;
+        }
         public async Task<object[]> GetEmpanelledAgency(string userEmail, long caseId)
         {
             await using var _context = await _contextFactory.CreateDbContextAsync();
@@ -103,7 +152,7 @@ namespace risk.control.system.Services.Api
             {
                 return null!;
             }
-            var result = company.EmpanelledVendors?.Where(v => !v.Deleted && v.Status == VendorStatus.ACTIVE)
+            var result = company.EmpanelledVendors?.Where(v => !v.Deleted && v.Status == VendorStatus.ACTIVE && v.EmpanelStatus == EmpanelStatus.APPROVED)
                 .OrderByDescending(u => u.Updated)
                 .ThenBy(u => u.Name)
                 .Select(async u =>
@@ -291,6 +340,7 @@ namespace risk.control.system.Services.Api
                 StateCode = u.State!.Code,
                 State = u.State!.Name,
                 Active = u.Status!.Value,
+                EmpanelStatus = u.EmpanelStatus,
                 CountryCode = u.Country!.Code,
                 PinCode = $"{u.PinCode!.Name} - {u.PinCode.Code}",
                 Country = u.Country.Name,

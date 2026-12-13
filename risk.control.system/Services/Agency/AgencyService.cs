@@ -18,9 +18,7 @@ namespace risk.control.system.Services.Agency
         Task<bool> EditAgency(Vendor vendor, string userEmail, string portal_base_url);
     }
 
-    internal class AgencyService(ApplicationDbContext context,
-        RoleManager<ApplicationRole> roleManager,
-        IFileStorageService fileStorageService) : IAgencyService
+    internal class AgencyService(ApplicationDbContext context, RoleManager<ApplicationRole> roleManager, IFileStorageService fileStorageService) : IAgencyService
     {
         private readonly ApplicationDbContext _context = context;
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
@@ -63,7 +61,7 @@ namespace risk.control.system.Services.Agency
             var rowsAffected = await _context.SaveChangesAsync();
             return rowsAffected > 0;
         }
-        private void UpdateAgency(Vendor vendor, Domain domainData, string userEmail)
+        private static void UpdateAgency(Vendor vendor, Domain domainData, string userEmail)
         {
             var textInfo = CultureInfo.CurrentCulture.TextInfo;
             vendor.Name = WebUtility.HtmlEncode(textInfo.ToTitleCase(vendor.Name.ToLower()));

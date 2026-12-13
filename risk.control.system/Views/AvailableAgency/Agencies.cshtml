@@ -6,7 +6,7 @@
 <section class="content">
 	<div id="article" class="card shadow-lg border-1 rounded-lg">
 		<div class="card-header bg-secondary text-white text-center">
-			<h3 class="card-title"><i class="fas fa-hand-pointer"></i> Available Agencies</h3>
+			<h3 class="card-title"><i class="fas fa fa-bookmark"></i> Available Agencies</h3>
 		</div>
         <partial name="_Upload" model="Model"/>
 		<form id="checkboxes" asp-action="Agencies" method="post" enctype="multipart/form-data">
@@ -18,7 +18,7 @@
 				<table id="dataTable" class="table table-bordered table-hover dt-responsive nowrap w-100">
 					<thead>
 						<tr>
-							<th><input type="checkbox" name="select_all" id="checkall" value="0" title="select to empanel" data-bs-toggle="tooltip" /></th>
+							<th><input type="checkbox" name="select_all" id="checkall" value="0" title="Select Agency to submit to empanel" data-bs-toggle="tooltip" /></th>
 							<th>
 								Id
 							</th>
@@ -61,8 +61,8 @@
 							<i class="fas fa-arrow-left"></i>
 							<span class="badge badge-light"> <i class="fa fa-home"></i> </span>	Back
 						</a>
-						<button id="depanel-vendors" disabled type="submit" class="btn btn-sm btn-success">
-							<i class="fas fa-handshake"></i> Empanel
+						<button id="empanel-vendors" disabled type="submit" class="btn btn-sm btn-success">
+							<i class="fas fa fa-bookmark"></i> Submit to Empanel
 						</button>
 					</div>
 				</div>

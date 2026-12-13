@@ -30,18 +30,23 @@ namespace risk.control.system.Controllers.Creator
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Withdraw(CaseTransactionModel model, long caseId)
+        public async Task<IActionResult> Withdraw(long caseId, string? withdrawReason)
         {
             var userEmail = HttpContext.User?.Identity?.Name!;
             try
             {
-                if (!ModelState.IsValid || model == null || caseId < 1)
+                if (!ModelState.IsValid || caseId < 1)
                 {
                     _notifyService.Error("OOPs !!!..Contact Admin");
                     return RedirectToAction(nameof(DashboardController.Index), ControllerName<DashboardController>.Name);
                 }
-
-                var (policyNumber, vendorId) = await _withdrawCaseService.WithdrawCaseByCompany(userEmail, model, caseId);
+                withdrawReason = withdrawReason?.Trim();
+                if (string.IsNullOrWhiteSpace(withdrawReason))
+                {
+                    _notifyService.Error("Please enter a reason for withdrawal.");
+                    return RedirectToAction(nameof(AddAssignController.New), ControllerName<AddAssignController>.Name);
+                }
+                var (policyNumber, vendorId) = await _withdrawCaseService.WithdrawCaseByCompany(userEmail, caseId, withdrawReason);
 
                 _backgroundJobClient.Enqueue(() => _caseNotificationService.NotifyCaseWithdrawlByCompany(userEmail, policyNumber, caseId, vendorId, _baseUrl));
 

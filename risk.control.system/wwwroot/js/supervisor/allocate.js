@@ -111,6 +111,7 @@
                 "data": "policyNum",
                 "bSortable": false,
                 "mRender": function (data, type, row) {
+
                     return '<span title="' + row.policyId + '" data-bs-toggle="tooltip">' + data + '</span>';
                 }
             },

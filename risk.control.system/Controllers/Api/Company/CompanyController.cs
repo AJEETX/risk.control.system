@@ -113,6 +113,23 @@ namespace risk.control.system.Controllers.Api.Company
             }
         }
 
+        [HttpGet("PendingAgency")]
+        public async Task<IActionResult> PendingAgency()
+        {
+            var userEmail = HttpContext.User?.Identity?.Name!;
+
+            try
+            {
+                var result = await _agencyService.GetPendingAgencies(userEmail);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting pending agencies for user {UserEmail}", userEmail ?? "Anonymous");
+                return StatusCode(StatusCodes.Status500InternalServerError);
+            }
+        }
+
         [HttpGet("AllServices/{id}")]
         public async Task<IActionResult> AllServices(long id)
         {

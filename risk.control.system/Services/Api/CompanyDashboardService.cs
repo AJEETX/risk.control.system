@@ -54,11 +54,19 @@ namespace risk.control.system.Services.Api
             var companyUser = await _context.ApplicationUser.AsNoTracking().FirstOrDefaultAsync(u => u.Email == userEmail);
 
             var companyUsersCount = await _context.ApplicationUser.CountAsync(u => u.ClientCompanyId == companyUser!.ClientCompanyId && !u.Deleted && u.Email != userEmail);
+
+            var company = await _context.ClientCompany.AsNoTracking().Include(c => c.EmpanelledVendors).FirstOrDefaultAsync(c => c.ClientCompanyId == companyUser!.ClientCompanyId);
+            var pendingVendorsCount = await _context.Vendor
+                .CountAsync(v => (v.EmpanelStatus == EmpanelStatus.PENDING) && company!.EmpanelledVendors.Contains(v) && !v.Deleted && v.CountryId == company!.CountryId);
+
             var data = new DashboardData
             {
-                FirstBlockName = "All Users",
-                FirstBlockCount = companyUsersCount,
-                FirstBlockUrl = "/ManageCompanyUser/Users"
+                FirstBlockName = "Pending Agencies",
+                FirstBlockCount = pendingVendorsCount,
+                FirstBlockUrl = "/PendingAgency/Agencies",
+                SecondBlockName = "All Users",
+                SecondBlockCount = companyUsersCount,
+                SecondBlockUrl = "/ManageCompanyUser/Users",
             };
 
             return data;

@@ -78,6 +78,7 @@
 				<form id="create-form" method="post" asp-action="Decline" asp-controller="DeclineCase">
 					<input type="hidden" name="caseId" asp-for="@Model.ClaimsInvestigation!.Id" />
 					<input type="hidden" name="policyNumber" asp-for="@Model.ClaimsInvestigation!.PolicyDetail!.ContractNumber" />
+					<input type="hidden" id="declineReason" name="declineReason" value="" />
 			
 					<a id="back" asp-action="Allocate" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="Back to Allocate cases">
 						<i class="fas fa-arrow-left"></i> 
