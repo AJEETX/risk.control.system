@@ -1,4 +1,12 @@
 ﻿$(document).ready(function () {
+    function escapeHtmlAttr(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
     var table = $("#dataTable").DataTable({
         ajax: {
             url: '/api/Company/AvailableAgency',
@@ -54,7 +62,7 @@
                         return "<span class='i-grey'><i class='fas fa-exclamation-triangle' data-bs-toggle='tooltip' title='Inactive'></i></span>";
                     }
                     else if (row.status && row.canOnboard) {
-                        var img = '<input class="vendors" name="vendors" type="checkbox" id="' + row.id + '"  value="' + row.id + '" data-bs-toggle="tooltip" title="Select Agency to empanel" />';
+                        var img = '<input class="vendors" name="vendors" type="checkbox" id="' + row.id + '"  value="' + row.id + '" data-bs-toggle="tooltip" title="Select Agency to submit to empanel" />';
                         return img;
                     }
                 }
@@ -73,7 +81,31 @@
             {
                 "data": "domain",
                 "mRender": function (data, type, row) {
-                    return '<span title="' + row.name + '" data-bs-toggle="tooltip" class="blue">' + data + '</span>'
+                    var rawStatus = row.empanelStatus ?? row.EmpanelStatus;
+                    var status = String(row.empanelStatus ?? row.EmpanelStatus ?? '').trim().toUpperCase();
+                    var remarks = String(row.actionRemarks ?? row.ActionRemarks ?? '').trim();
+                    var agencyName = String(row.name ?? '').trim();
+                    var domainText = escapeHtmlAttr(data ?? '');
+
+                    var titleParts = [];
+                    if (agencyName) {
+                        titleParts.push(agencyName);
+                    }
+
+                    var badgeHtml = '';
+
+                    if (status === 'REJECTED' || status === 'DEPANELED') {
+                        badgeHtml = '<sup class="text-danger font-weight-bold ms-1" data-bs-toggle="tooltip" title="' + escapeHtmlAttr(status) + '">*</sup>';
+                        if (remarks) {
+                            titleParts.push('Remarks: ' + remarks);
+                        }
+                    } else if (status === 'CREATED') {
+                        badgeHtml = '<sup class="text-warning domain-new-star" data-bs-toggle="tooltip" title="New"><i class="fas fa-star"></i></sup>';
+                    }
+
+                    var combinedTitle = escapeHtmlAttr(titleParts.join(' | '));
+
+                    return '<span title="' + combinedTitle + '" data-bs-toggle="tooltip" class="blue">' + domainText + '</span>' + badgeHtml;
                 }
             },
             {
@@ -166,7 +198,7 @@
         "drawCallback": function (settings, start, end, max, total, pre) {
             var rowCount = (this.fnSettings().fnRecordsTotal()); // total number of rows
             if (rowCount > 0) {
-                $('#depanel-vendors').prop('disabled', false);
+                $('#empanel-vendors').prop('disabled', false);
             }
             // Reinitialize Bootstrap 5 tooltips
             var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
@@ -362,7 +394,7 @@
         if (!anyChecked) {
             e.preventDefault();
             $.alert({
-                title: "Agency Empanelment !!!",
+                title: "Submit to Empanel",
                 content: "Please select agency to empanel?",
                 icon: 'fas fa-exclamation-triangle',
 
@@ -379,9 +411,9 @@
         else if (anyChecked && !askConfirmation) {
             e.preventDefault();
             $.confirm({
-                title: "Confirm Agency Empanel",
+                title: "Confirm Submit to Empanel",
                 content: "Are you sure?",
-                icon: 'fas fa-handshake',
+                icon: 'fas fa fa-bookmark',
 
                 type: 'green',
                 closeIcon: true,
@@ -397,14 +429,14 @@
                             }, 1);
 
                             $(this).attr('disabled', 'disabled');
-                            $(this).html("<i class='fas fa-sync fa-spin'></i> Submit");
+                            $(this).html("<i class='fas fa-sync fa-spin'></i> Submit to Empanel");
 
                             $('#checkboxes').submit();
                             $('html *').css('cursor', 'not-allowed');
                             $('html a *, html button *').attr('disabled', 'disabled');
                             $('html a *, html button *').css('pointer-events', 'none')
-                            $('#depanel-vendors').attr('disabled', 'disabled');
-                            $('#depanel-vendors').html("<i class='fas fa-sync fa-spin' aria-hidden='true'></i> Empanel");
+                            $('#empanel-vendors').attr('disabled', 'disabled');
+                            $('#empanel-vendors').html("<i class='fas fa-sync fa-spin' aria-hidden='true'></i> Submit to Empanel");
 
                             var article = document.getElementById("article");
                             if (article) {

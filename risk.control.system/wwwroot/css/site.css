@@ -5055,3 +5055,11 @@ td.expand-btn-cell * {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     font-size: 0.9rem;
 }
+.domain-new-star {
+    position: relative;
+    top: -0.55em;
+    margin-left: 2px;
+    font-size: 0.65em;
+    vertical-align: super;
+    line-height: 0;
+}

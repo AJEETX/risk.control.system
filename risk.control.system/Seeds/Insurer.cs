@@ -32,6 +32,10 @@ namespace risk.control.system.Seeds
 
         private static async Task<ClientCompany> GetCompany(ApplicationDbContext context, SeedInput input, List<Vendor> vendors, ICustomApiClient customApiCLient, string relativePath)
         {
+            foreach (var vendor in vendors)
+            {
+                vendor.EmpanelStatus = EmpanelStatus.APPROVED;
+            }
             var globalSettings = await context.GlobalSettings.FirstOrDefaultAsync();
             var companyPinCode = await context.PinCode.Include(p => p.Country).Include(p => p.State).Include(p => p.District).FirstOrDefaultAsync(s => s.Country!.Code == input.COUNTRY && s.Code == input.PINCODE);
             var companyAddress = input.ADDRESSLINE + ", " + companyPinCode!.District!.Name + ", " + companyPinCode.State!.Name + ", " + companyPinCode.Country!.Code;

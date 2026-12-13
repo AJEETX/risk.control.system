@@ -2,6 +2,32 @@
 @{
 	if (User.IsInRole(COMPANY_ADMIN.DISPLAY_NAME))
 	{
+
+		<li class="nav-item">
+			<a is-active-page
+			   class="navlink-border nav-link
+				@Url.MakeActiveClass("PendingAgency", "")
+				@Url.MakeActiveClass("PendingAgencyUser", "")
+				@Url.MakeActiveClass("PendingAgencyService", "")">
+				<i class="nav-icon fas  fa-shield-alt"></i>
+				<p class="sidebar-menu-header-label">
+                    MANAGE AGENCY
+					<div class="right"><i class="fas fa-angle-down"></i></div>
+				</p>
+			</a>
+		</li>
+		<li class="nav-item">
+			<a is-active-page asp-controller="PendingAgency" asp-action="Agencies" class="actual-link nav-link 
+			@Url.MakeActiveClass("PendingAgency", "") 
+				@Url.MakeActiveClass("PendingAgencyUser", "Users")
+				@Url.MakeActiveClass("PendingAgencyService", "Service")">
+				<i class="fas fa-hand-pointer nav-icon"></i>
+				<p>
+					Pending Agencies
+				</p>
+			</a>
+		</li>
+
 		<li class="nav-item">
 			<a is-active-page
 				   class="navlink-border nav-link
@@ -48,6 +74,7 @@
 				</a>
 			</li>
 		}
+		
 		<li class="nav-item">
 			<a is-active-page asp-controller="CaseEnabler" asp-action="Profile" class="actual-link nav-link @Url.MakeActiveClass("CaseEnabler","")">
 				<i class="fas fa-puzzle-piece nav-icon"></i>

@@ -239,60 +239,37 @@
             }
         });
     });
-    // Handle click on "Select all" control
-    $('#checkall').on('click', function () {
-        // Get all rows with search applied
-        var rows = table.rows({ 'search': 'applied' }).nodes();
-        // Check/uncheck checkboxes for all rows in the table
-        $('input[type="checkbox"]', rows).prop('checked', this.checked);
-    });
+    function getCheckedVendorValues() {
+        var values = new Set();
 
-    // Handle click on checkbox to set state of "Select all" control
-    $('#dataTable tbody').on('change', 'input[type="checkbox"]', function () {
-        // If checkbox is not checked
-        if (!this.checked) {
-            var el = $('#checkall').get(0);
-            // If "Select all" control is checked and has 'indeterminate' property
-            if (el && el.checked && ('indeterminate' in el)) {
-                // Set visual state of "Select all" control
-                // as 'indeterminate'
-                el.indeterminate = true;
-            }
-        }
-    });
-
-    // Handle form submission event
-    let askConfirmation = false;
-    $('#checkboxes').on('submit', function (e) {
-        var form = this;
-
-        // Iterate over all checkboxes in the table
-        table.$('input[type="checkbox"]').each(function () {
-            // If checkbox doesn't exist in DOM
-            if (!$.contains(document, this)) {
-                // If checkbox is checked
-                if (this.checked) {
-                    // Create a hidden element
-                    $(form).append(
-                        $('<input>')
-                            .attr('type', 'hidden')
-                            .attr('name', this.name)
-                            .val(this.value)
-                    );
+        if (typeof table !== 'undefined' && table) {
+            table.$("input[type='checkbox'].vendors:checked").each(function () {
+                if (this.value) {
+                    values.add(this.value);
                 }
+            });
+        }
+
+        $("#dataTable input[type='checkbox'].vendors:checked").each(function () {
+            if (this.value) {
+                values.add(this.value);
             }
         });
 
-        var checkboxes = $("input[type='checkbox'].vendors");
-        var anyChecked = checkIfAnyChecked(checkboxes);
+        return Array.from(values);
+    }
 
-        if (!anyChecked) {
+    let askConfirmation = false;
+    $('#checkboxes').on('submit', function (e) {
+        var form = this;
+        var checkedValues = getCheckedVendorValues();
+
+        if (checkedValues.length === 0) {
             e.preventDefault();
             $.alert({
                 title: "Depanel Agency !!!",
                 content: "Please select agency to depanel?",
                 icon: 'fas fa-exclamation-triangle',
-
                 type: 'orange',
                 closeIcon: true,
                 buttons: {
@@ -302,14 +279,23 @@
                     }
                 }
             });
+            return;
         }
-        else if (anyChecked && !askConfirmation) {
+
+        if (!askConfirmation) {
             e.preventDefault();
             $.confirm({
                 title: "Confirm Agency Depanel",
-                content: "Are you sure?",
+                content: function () {
+                    return '' +
+                        '<div class="mb-2">Are you sure you want to depanel the selected agencies?</div>' +
+                        '<div class="form-group mb-0">' +
+                        '<label for="depanelRemarks" class="form-label small font-weight-bold">Remarks <span class="text-danger">*</span></label>' +
+                        '<textarea id="depanelRemarks" class="form-control" rows="3" maxlength="500" placeholder="Enter reason / remarks for depaneling..."></textarea>' +
+                        '<div id="depanelRemarksError" class="text-danger small mt-1 d-none">Please enter remarks before submitting.</div>' +
+                        '</div>';
+                },
                 icon: 'fas fa-hand-pointer',
-
                 type: 'orange',
                 closeIcon: true,
                 buttons: {
@@ -317,53 +303,60 @@
                         text: "Submit",
                         btnClass: 'btn-warning',
                         action: function () {
+                            var remarksVal = (this.$content.find('#depanelRemarks').val() || '').trim();
+
+                            if (!remarksVal) {
+                                this.$content.find('#depanelRemarksError').removeClass('d-none');
+                                this.$content.find('#depanelRemarks').focus();
+                                return false;
+                            }
+
                             askConfirmation = true;
+                            $('#remarks').val(remarksVal);
+
+                            // Serialize every selected vendor ID into hidden inputs inside <form>
+                            $(form).find('input.dt-submit-vendor').remove();
+                            checkedValues.forEach(function (val) {
+                                $(form).append(
+                                    $('<input>', {
+                                        type: 'hidden',
+                                        class: 'dt-submit-vendor',
+                                        name: 'vendors',
+                                        value: val
+                                    })
+                                );
+                            });
+
                             $("body").addClass("submit-progress-bg");
                             setTimeout(function () {
                                 $(".submit-progress").removeClass("hidden");
                             }, 1);
 
-                            $(this).attr('disabled', 'disabled');
-                            $(this).html("<i class='fas fa-sync fa-spin'></i> Submit");
-
-                            $('#checkboxes').submit();
                             $('html *').css('cursor', 'not-allowed');
-                            $('html a *, html button *').attr('disabled', 'disabled');
-                            $('html a *, html button *').css('pointer-events', 'none')
+                            $('html a *, html button *').css('pointer-events', 'none');
                             $('#empanel-vendors').attr('disabled', 'disabled');
                             $('#empanel-vendors').html("<i class='fas fa-sync fa-spin' aria-hidden='true'></i> Depanel");
 
                             var article = document.getElementById("article");
                             if (article) {
-                                var nodes = article.getElementsByTagName('*');
+                                var nodes = article.querySelectorAll('button, a, select, textarea, input:not([type="hidden"])');
                                 for (var i = 0; i < nodes.length; i++) {
                                     nodes[i].disabled = true;
                                 }
                             }
+
+                            form.submit();
                         }
                     },
                     cancel: {
                         text: "Cancel",
-                        btnClass: 'btn-default'
+                        btnClass: 'btn-default',
+                        action: function () {
+                            $('#remarks').val('');
+                        }
                     }
                 }
             });
         }
     });
 });
-function checkIfAllChecked(elements) {
-    var totalElmentCount = elements.length;
-    var totalCheckedElements = elements.filter(":checked").length;
-    return (totalElmentCount == totalCheckedElements)
-}
-
-function checkIfAnyChecked(elements) {
-    var hasAnyCheckboxChecked = false;
-
-    $.each(elements, function (index, element) {
-        if (element.checked === true) {
-            hasAnyCheckboxChecked = true;
-        }
-    });
-    return hasAnyCheckboxChecked;
-}

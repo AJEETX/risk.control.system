@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.FeatureManagement;
 using risk.control.system.AppConstant;
+using risk.control.system.Helpers;
 using risk.control.system.Models;
 using risk.control.system.Models.ViewModel;
 
@@ -9,6 +10,9 @@ namespace risk.control.system.Services.Common
 {
     public interface ICaseNotificationService
     {
+        Task NotifyEmpanelmentRequest(string senderUserEmail, string url = "");
+        Task NotifyEmpanelmentActioned(string senderUserEmail, string actionType, string url = "");
+
         Task NotifyFileUpload(string senderUserEmail, FileOnFileSystemModel file, string url);
 
         Task NotifyCaseAllocationToVendorAndManager(string userEmail, string policy, long caseId, long vendorId, string url = "");
@@ -43,6 +47,7 @@ namespace risk.control.system.Services.Common
 
     internal class CaseNotificationService(IDbContextFactory<ApplicationDbContext> contextFactory,
         RoleManager<ApplicationRole> roleManager,
+        UserManager<ApplicationUser> userManager,
         ILogger<CaseNotificationService> logger,
         ISmsService SmsService,
         IFeatureManager featureManager) : ICaseNotificationService
@@ -51,10 +56,65 @@ namespace risk.control.system.Services.Common
         private const string WarningSymbol = "fa fa-times i-orangered";
         private readonly IDbContextFactory<ApplicationDbContext> _contextFactory = contextFactory;
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
+        private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly ILogger<CaseNotificationService> _logger = logger;
         private readonly ISmsService _smsService = SmsService;
         private readonly IFeatureManager _featureManager = featureManager;
+        public async Task NotifyEmpanelmentRequest(string senderUserEmail, string url = "")
+        {
+            try
+            {
+                await using var _context = await _contextFactory.CreateDbContextAsync();
+                senderUserEmail = senderUserEmail.Replace("\n", "").Replace("\r", "").Trim();
+                var applicationUser = await _context.ApplicationUser.AsNoTracking().Include(i => i.Country).FirstOrDefaultAsync(c => c.Email == senderUserEmail);
+                if (applicationUser == null) return;
+                var adminRole = await _roleManager.FindByNameAsync(COMPANY_ADMIN.DISPLAY_NAME);
 
+                var companyUsers = _context.ApplicationUser.AsNoTracking().Include(i => i.Country).Where(c => c.ClientCompanyId == applicationUser.ClientCompanyId);
+                var smsRecipients = new List<ApplicationUser> { };
+                foreach (var user in companyUsers)
+                {
+                    var isAdminUser = await _userManager.IsInRoleAsync(user, COMPANY_ADMIN.DISPLAY_NAME);
+                    if (isAdminUser)
+                    {
+                        smsRecipients.Add(user);
+                    }
+                }
+                await SendNotificationInternal(null, senderUserEmail, adminRole!.Id, applicationUser.ClientCompanyId, null, BlueSymbol, "EMPANEL REQUEST", "New Agency Empanelment Request", url, smsRecipients);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Empanelment Request Notification Error for User {UserEmail}", senderUserEmail);
+            }
+        }
+        public async Task NotifyEmpanelmentActioned(string senderUserEmail, string actionType, string url = "")
+        {
+            try
+            {
+                await using var _context = await _contextFactory.CreateDbContextAsync();
+                senderUserEmail = senderUserEmail.Replace("\n", "").Replace("\r", "").Trim();
+                var applicationUser = await _context.ApplicationUser.AsNoTracking().Include(i => i.Country).FirstOrDefaultAsync(c => c.Email == senderUserEmail);
+                if (applicationUser == null) return;
+                var managerRole = await _roleManager.FindByNameAsync(MANAGER.DISPLAY_NAME);
+
+                var companyUsers = _context.ApplicationUser.AsNoTracking().Include(i => i.Country).Where(c => c.ClientCompanyId == applicationUser.ClientCompanyId);
+                var smsRecipients = new List<ApplicationUser> { };
+                foreach (var user in companyUsers)
+                {
+                    var isManagerUser = await _userManager.IsInRoleAsync(user, MANAGER.DISPLAY_NAME);
+                    if (isManagerUser)
+                    {
+                        smsRecipients.Add(user);
+                    }
+                }
+                var symbol = actionType.ToUpper() == EmpanelStatus.APPROVED.GetEnumDisplayName() ? BlueSymbol : WarningSymbol;
+                await SendNotificationInternal(null, senderUserEmail, managerRole!.Id, applicationUser.ClientCompanyId, null, symbol, $"EMPANEL {actionType.ToUpper()}", $"Agency Empanelment {actionType}", url, smsRecipients);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Empanelment Request Notification Error for User {UserEmail}", senderUserEmail);
+            }
+        }
         public async Task NotifyFileUpload(string senderUserEmail, FileOnFileSystemModel file, string url)
         {
             try
@@ -202,6 +262,7 @@ namespace risk.control.system.Services.Common
                 _logger.LogError(ex, "Withdrawal Notification Error for Case {CaseId}", caseId);
             }
         }
+
         public async Task NotifyCaseWithdrawlByCompanyNew(string senderUserEmail, string policyNumber, long caseId, long vendorId, string url = "")
         {
             try
@@ -221,6 +282,7 @@ namespace risk.control.system.Services.Common
                 _logger.LogError(ex, "Withdrawal Notification Error for Case {CaseId}", caseId);
             }
         }
+
         public async Task NotifyCaseDeclineByAgency(string senderUserEmail, string policyNumber, long caseId, long vendorId, string url = "")
         {
             try
@@ -391,17 +453,17 @@ namespace risk.control.system.Services.Common
         }
 
         private async Task SendNotificationInternal(
-    long caseId,
-    string senderUserEmail,
-    long? targetRoleId,
-    long? clientCompanyId,
-    long? vendorId,
-    string symbol,
-    string status,
-    string message,
-    string url,
-    List<ApplicationUser>? smsRecipients = null,
-    string? agentEmail = null)
+            long? caseId,
+            string senderUserEmail,
+            long? targetRoleId,
+            long? clientCompanyId,
+            long? vendorId,
+            string symbol,
+            string status,
+            string message,
+            string url,
+            List<ApplicationUser>? smsRecipients = null,
+            string? agentEmail = null)
         {
             await using var _context = await _contextFactory.CreateDbContextAsync();
 
