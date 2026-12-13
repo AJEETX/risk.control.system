@@ -63,6 +63,8 @@ namespace risk.control.system.Models
         public DateTime? ActivatedDate { get; set; } = DateTime.UtcNow;
 
         public VendorStatus? Status { get; set; }
+        public EmpanelStatus EmpanelStatus { get; set; } = EmpanelStatus.CREATED;
+        public string? ActionRemarks { get; set; }
         public Domain? DomainName { get; set; } = Domain.com;
 
         [Display(Name = "Document")]
@@ -146,5 +148,13 @@ namespace risk.control.system.Models
     {
         ACTIVE,
         INACTIVE
+    }
+    public enum EmpanelStatus
+    {
+        CREATED,
+        PENDING,
+        APPROVED,
+        REJECTED,
+        DEPANELED
     }
 }

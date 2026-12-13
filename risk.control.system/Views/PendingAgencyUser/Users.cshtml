@@ -1,0 +1,51 @@
+﻿@model ServiceModel
+@{
+	ViewData["Title"] = @Applicationsettings.USER;
+}
+
+<section class="content">
+	<div id="article" class="card shadow-lg border-1 rounded-lg">
+		<div class="card-header bg-secondary text-white text-center">
+			<h3 class="card-title"><i class="fas fa-user-friends"></i>  Manage Users</h3>
+		</div>
+		<div class="card-body">
+			<div class="submit-progress hidden">
+				<i class="fas fa-sync fa-spin fa-4x fa-fw"></i>
+			</div>
+			<input type="hidden" asp-for="Id" />
+			<table id="dataTable" class="table table-bordered table-hover dt-responsive nowrap w-100">
+				<thead>
+					<tr>
+						<th>Id</th>
+						<th title="Photo" data-toggle="tooltip"><i class="fas fa-clock" title="Online status" data-bs-toggle="tooltip"></i> Photo</th>
+						<th data-toggle="tooltip" title="Email">Email</th>
+						<th data-toggle="tooltip" title="Mobile #">Mobile #</th>
+						<th data-toggle="tooltip" title="Street Address">Street Address</th>
+						<th data-toggle="tooltip" title="State">State</th>
+						<th data-toggle="tooltip" title="Pincode">Pincode</th>
+						<th data-toggle="tooltip" title="Status">Status</th>
+						<th data-toggle="tooltip" title="Role">Role</th>
+						<th data-toggle="tooltip" title="Updated By">Updated By</th>
+						<th data-toggle="tooltip" title="Updated Time">Updated Time</th>
+					</tr>
+				</thead>
+			</table>
+		</div>
+		<div class="card-footer">
+			<div class="row float-right">
+				<div class="col-md-12">
+					<div class="form-group">
+						<a id="back" asp-controller="PendingAgency" asp-action="Profile" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="Back to Agency Profile">
+							<i class="fas fa-arrow-left"></i> <span class="badge badge-light"> <i class="fas fa-building"></i> </span>
+							Back
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+@section Scripts
+{
+	<script src="~/js/company-admin/pending-agency-users.js"></script>
+}

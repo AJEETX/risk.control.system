@@ -16,9 +16,12 @@ namespace risk.control.system.Services.Api
         Task<object[]> GetAllEmpanelledAgenciesAsync(string userEmail);
 
         Task<object[]> GetEmpanelledAgency(string userEmail, long caseId);
+
         Task<object[]> GetEmpanelledAgencyNew(string userEmail, long caseId);
 
         Task<object[]> GetAvailableAgencies(string userEmail);
+
+        Task<object[]> GetPendingAgencies(string userEmail);
 
         Task<List<AgencyServiceResponse>> GetAgencyService(long id);
 
@@ -115,7 +118,11 @@ namespace risk.control.system.Services.Api
             var availableAgencies = await _empanelledAvailableAgencyService.GetAvailableAgencies(userEmail);
             return availableAgencies;
         }
-
+        public async Task<object[]> GetPendingAgencies(string userEmail)
+        {
+            var pendingAgencies = await _empanelledAvailableAgencyService.GetPendingAgencies(userEmail);
+            return pendingAgencies;
+        }
         public async Task<List<AgencyServiceResponse>> GetAgencyService(long vendorId)
         {
             var agencyServices = await _agencyInvestigationServiceService.GetAgencyService(vendorId);

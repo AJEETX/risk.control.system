@@ -1,4 +1,5 @@
 ﻿using AspNetCoreHero.ToastNotification.Abstractions;
+using Hangfire;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using risk.control.system.AppConstant;
@@ -21,6 +22,8 @@ namespace risk.control.system.Controllers.Manager
             INavigationService navigationService,
             INotyfService notifyService,
             ICompanyAgencyService companyAgencyService,
+            ICaseNotificationService caseNotificationService,
+            IBackgroundJobClient backgroundJobClient,
              IHttpContextAccessor httpContextAccessor,
             ILogger<AvailableAgencyController> logger) : Controller
     {
@@ -31,6 +34,8 @@ namespace risk.control.system.Controllers.Manager
         private readonly INavigationService _navigationService = navigationService;
         private readonly INotyfService _notifyService = notifyService;
         private readonly ICompanyAgencyService _companyAgencyService = companyAgencyService;
+        private readonly ICaseNotificationService _caseNotificationService = caseNotificationService;
+        private readonly IBackgroundJobClient _backgroundJobClient = backgroundJobClient;
         private readonly ILogger<AvailableAgencyController> _logger = logger;
         private readonly string _baseUrl = $"{httpContextAccessor?.HttpContext?.Request.Scheme}://{httpContextAccessor?.HttpContext?.Request.Host.ToUriComponent()}{httpContextAccessor?.HttpContext?.Request.PathBase.ToUriComponent()}";
 
@@ -87,11 +92,12 @@ namespace risk.control.system.Controllers.Manager
                 }
                 listOfAgencies.Add(agencyId);
             }
-            var (Success, Message) = await _companyAgencyService.EmpanelAgenciesAsync(userEmail, listOfAgencies);
+            var (Success, Message) = await _companyAgencyService.SubmitEmpanelAgenciesAsync(userEmail, listOfAgencies);
 
             if (Success)
             {
-                _notifyService.Custom(Message, 3, "green", "fas fa-handshake");
+                _backgroundJobClient.Enqueue(() => _caseNotificationService.NotifyEmpanelmentRequest(userEmail, _baseUrl));
+                _notifyService.Custom(Message, 3, "green", "fas fa fa-bookmark");
             }
             else
             {
