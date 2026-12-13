@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using risk.control.system.AppConstant;
 using risk.control.system.Helpers;
-using risk.control.system.Models.ViewModel;
 using risk.control.system.Services.Agency;
 using risk.control.system.Services.Common;
 
@@ -31,7 +30,7 @@ namespace risk.control.system.Controllers.AgencyAdmin
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Decline(CaseTransactionModel model, long caseId, string policyNumber)
+        public async Task<IActionResult> Decline(long caseId, string policyNumber, string? declineReason)
         {
             string userEmail = HttpContext?.User?.Identity?.Name!;
             if (!ModelState.IsValid)
@@ -41,7 +40,7 @@ namespace risk.control.system.Controllers.AgencyAdmin
             }
             try
             {
-                var agency = await _declineCaseService.DeclineCaseByAgency(userEmail, model, caseId);
+                var agency = await _declineCaseService.DeclineCaseByAgency(userEmail, caseId, declineReason);
 
                 _backgroundJobClient.Enqueue(() => _notificationService.NotifyCaseDeclineByAgency(userEmail, policyNumber, caseId, agency.VendorId, _baseUrl));
 
@@ -59,18 +58,22 @@ namespace risk.control.system.Controllers.AgencyAdmin
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> WithdrawCaseFromAgent(CaseTransactionModel model, long caseId, string policyNumber)
+        public async Task<IActionResult> WithdrawCaseFromAgent(long caseId, string policyNumber, string? withdrawReason)
         {
             string userEmail = HttpContext?.User?.Identity?.Name!;
-            if (!ModelState.IsValid)
+            withdrawReason = withdrawReason?.Trim();
+
+            if (!ModelState.IsValid || string.IsNullOrWhiteSpace(withdrawReason))
             {
-                _notifyService.Error("OOPs !!!..Contact Admin");
+                _notifyService.Error(string.IsNullOrWhiteSpace(withdrawReason)
+                    ? "Please enter withdrawal remarks."
+                    : "OOPs !!!..Contact Admin");
                 return RedirectToAction(nameof(VendorInvestigationController.Allocate), ControllerName<VendorInvestigationController>.Name);
             }
 
             try
             {
-                var agency = await _declineCaseService.WithdrawCaseFromAgent(userEmail, model, caseId);
+                var agency = await _declineCaseService.WithdrawCaseFromAgent(userEmail, caseId, withdrawReason);
 
                 var jobId = _backgroundJobClient.Enqueue(() => _notificationService.NotifyCaseWithdrawlFromAgent(userEmail, caseId, agency.VendorId, _baseUrl));
 

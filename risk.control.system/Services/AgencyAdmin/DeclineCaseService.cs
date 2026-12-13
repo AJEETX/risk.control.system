@@ -1,16 +1,15 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using risk.control.system.AppConstant;
 using risk.control.system.Models;
-using risk.control.system.Models.ViewModel;
 using risk.control.system.Services.Common;
 
 namespace risk.control.system.Services.Agency
 {
     public interface IDeclineCaseService
     {
-        Task<Vendor> DeclineCaseByAgency(string userEmail, CaseTransactionModel model, long caseId);
+        Task<Vendor> DeclineCaseByAgency(string userEmail, long caseId, string? declineReason);
 
-        Task<Vendor> WithdrawCaseFromAgent(string userEmail, CaseTransactionModel model, long caseId);
+        Task<Vendor> WithdrawCaseFromAgent(string userEmail, long caseId, string? withdrawReason);
     }
 
     internal class DeclineCaseService(ApplicationDbContext context, ILogger<DeclineCaseService> logger, ITimelineService timelineService) : IDeclineCaseService
@@ -19,7 +18,7 @@ namespace risk.control.system.Services.Agency
         private readonly ILogger<DeclineCaseService> logger = logger;
         private readonly ITimelineService timelineService = timelineService;
 
-        public async Task<Vendor> WithdrawCaseFromAgent(string userEmail, CaseTransactionModel model, long caseId)
+        public async Task<Vendor> WithdrawCaseFromAgent(string userEmail, long caseId, string? withdrawReason)
         {
             try
             {
@@ -27,9 +26,11 @@ namespace risk.control.system.Services.Agency
                 var caseTask = await _context.Investigations.AsNoTracking()
                     .FirstOrDefaultAsync(c => c.Id == caseId);
 
+                caseTask!.WithdrawReason = withdrawReason;
                 caseTask!.IsNewAssignedToAgency = true;
                 caseTask.CaseOwner = currentUser!.Vendor!.Email;
                 caseTask.TaskedAgentEmail = null;
+                caseTask.AllocatedToAgencyTime = DateTime.UtcNow;
                 caseTask.Updated = DateTime.UtcNow;
                 caseTask.UpdatedBy = currentUser.Email;
                 caseTask.SubStatus = CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.ALLOCATED_TO_VENDOR;
@@ -47,7 +48,7 @@ namespace risk.control.system.Services.Agency
             }
         }
 
-        public async Task<Vendor> DeclineCaseByAgency(string userEmail, CaseTransactionModel model, long caseId)
+        public async Task<Vendor> DeclineCaseByAgency(string userEmail, long caseId, string? declineReason)
         {
             try
             {
@@ -55,6 +56,8 @@ namespace risk.control.system.Services.Agency
                 var caseTask = await _context.Investigations.AsNoTracking()
                     .FirstOrDefaultAsync(c => c.Id == caseId);
                 var company = await _context.ClientCompany.AsNoTracking().FirstOrDefaultAsync(c => c.ClientCompanyId == caseTask!.ClientCompanyId);
+
+                caseTask!.WithdrawReason = declineReason;
                 caseTask!.CaseOwner = company!.Email;
                 caseTask.IsAutoAllocated = false;
                 caseTask.IsNew = true;

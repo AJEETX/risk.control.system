@@ -18,18 +18,17 @@ namespace risk.control.system.Models
         public InvestigationReport? InvestigationReport { get; set; }
         public long? ReportTemplateId { get; set; }
         public ReportTemplate? ReportTemplate { get; set; }
-
         public PolicyDetail? PolicyDetail { get; set; }
         public CustomerDetail? CustomerDetail { get; set; }
         public BeneficiaryDetail? BeneficiaryDetail { get; set; }
         public string Status { get; set; } = "";
         public string SubStatus { get; set; } = "";
+        public string? WithdrawReason { get; set; }
         public string? CaseOwner { get; set; }
         public bool IsUploaded { get; set; } = false;
         public bool IsReady2Assign { get; set; } = false;
         public bool IsAutoAllocated { get; set; } = false;
         public bool AssignedToAgency { get; set; } = false;
-
         public List<CaseNote>? CaseNotes { get; set; } = new();
         public List<CaseMessage>? CaseMessages { get; set; } = new();
         public long? ScheduleMeetingId { get; set; }
@@ -39,22 +38,16 @@ namespace risk.control.system.Models
         public bool AiEnabled { get; set; } = false;
         public bool Deleted { get; set; } = false;
         public bool IsQueryCase { get; set; } = false;
-
         [EmailAddress]
         public string? AllocatingSupervisordEmail { get; set; }
-
         [EmailAddress]
         public string? SubmittingSupervisordEmail { get; set; }
-
         [EmailAddress]
         public string? SubmittedAssessordEmail { get; set; }
-
         [EmailAddress]
         public string? RequestedAssessordEmail { get; set; }
-
         [EmailAddress]
         public string? TaskedAgentEmail { get; set; }
-
         public DateTime? TaskToAgentTime { get; set; }
         public DateTime? SubmittedToSupervisorTime { get; set; }
         public DateTime? SubmittedToAssessorTime { get; set; }
