@@ -321,7 +321,7 @@
                         '<div class="mb-2">' + promptText + '</div>' +
                         '<div class="form-group mb-0">' +
                         '<label for="popupComment" class="form-label small font-weight-bold">Comment' + (isReject ? ' <span class="text-danger">*</span>' : ' (Optional)') + '</label>' +
-                        '<textarea id="popupComment" class="form-control" rows="3" maxlength="500" placeholder="' + placeholder + '"></textarea>' +
+                        '<textarea id="popupComment" class="form-control" rows="2" maxlength="500" placeholder="' + placeholder + '"></textarea>' +
                         '<div id="popupCommentError" class="text-danger small mt-1 d-none">Please enter a comment before rejecting.</div>' +
                         '</div>';
                 },

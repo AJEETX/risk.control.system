@@ -129,7 +129,10 @@
             {
                 "data": "policyNum",
                 "mRender": function (data, type, row) {
-                    return '<span title="' + row.policyId + '" data-bs-toggle="tooltip">' + data + '</span>';
+                    if (row.subStatus = 'WITHDRAWN') {
+                        return '<span title="' + row.policyId + '" data-bs-toggle="tooltip"> ' + data + '</span>';
+                    }
+                    return '<span title="' + row.policyId + '" data-bs-toggle="tooltip">' + row.policyId + '</span>';
                 }
             },
             {

@@ -18,15 +18,6 @@
                 nodes[i].disabled = true;
             }
         }
-        // // Find the checked radio button
-        // var id = $("#claimId").val();
-
-        // if (id) {
-        //     // Redirect to the clean URL
-        //     window.location.href = '/VendorInvestigation/SelectAgent/' + id+'?route=false';
-        // } else {
-        //     $.alert("Please select a case.");
-        // }
     });
 
     var askConfirmation = true;
@@ -50,12 +41,21 @@
     });
 
     $('#create-form').submit(function (e) {
+        var form = this;
+
         if (askConfirmation) {
             e.preventDefault();
             $.confirm({
                 title: "Confirm DECLINE",
-                content: "Are you sure?",
-    
+                content: function () {
+                    return '' +
+                        '<div class="mb-2">Are you sure you want to decline?</div>' +
+                        '<div class="form-group mb-0">' +
+                        '<label for="declineReasonInput" class="form-label small font-weight-bold">Decline Reason <span class="text-danger">*</span></label>' +
+                        '<textarea id="declineReasonInput" class="form-control form-control-sm" rows="2" maxlength="500" placeholder="Enter reason for declining..."></textarea>' +
+                        '<div id="declineReasonError" class="text-danger small mt-1 d-none">Please enter a decline reason.</div>' +
+                        '</div>';
+                },
                 icon: 'fas fa-undo',
                 closeIcon: true,
                 type: 'red',
@@ -64,41 +64,68 @@
                         text: "DECLINE ",
                         btnClass: 'btn-danger',
                         action: function () {
+                            var reasonVal = (this.$content.find('#declineReasonInput').val() || '').trim();
+
+                            // Remove this block if decline reason should be optional
+                            if (!reasonVal) {
+                                this.$content.find('#declineReasonError').removeClass('d-none');
+                                this.$content.find('#declineReasonInput').focus();
+                                return false;
+                            }
+
                             askConfirmation = false;
+                            $('#declineReason').val(reasonVal);
 
                             $("body").addClass("submit-progress-bg");
-                            // Wrap in setTimeout so the UI
-                            // can update the spinners
                             setTimeout(function () {
                                 $(".submit-progress").removeClass("hidden");
                             }, 1);
-                           
-                            $('#submit-case').html("<i class='fas fa-sync fa-spin' aria-hidden='true'></i> Decline");
-                            disableAllInteractiveElements();
 
-                            $('#create-form').submit();
-                            var nodes = document.getElementById("article").getElementsByTagName('*');
-                            for (var i = 0; i < nodes.length; i++) {
-                                nodes[i].disabled = true;
+                            $('#submit-case').html("<i class='fas fa-sync fa-spin' aria-hidden='true'></i> Decline");
+                            if (typeof disableAllInteractiveElements === 'function') {
+                                disableAllInteractiveElements();
                             }
+
+                            var article = document.getElementById("article");
+                            if (article) {
+                                var controls = article.querySelectorAll('button, a, select, textarea, input:not([type="hidden"])');
+                                for (var i = 0; i < controls.length; i++) {
+                                    controls[i].disabled = true;
+                                }
+                            }
+
+                            // Native form.submit() avoids re-entering jQuery submit and keeps #declineReason intact
+                            form.submit();
                         }
                     },
                     cancel: {
                         text: "Cancel",
-                        btnClass: 'btn-default'
+                        btnClass: 'btn-default',
+                        action: function () {
+                            $('#declineReason').val('');
+                        }
                     }
                 }
             });
         }
-    })
+    });
 
     $('#withdraw-form').submit(function (e) {
+        var form = this;
+
         if (askConfirmation) {
             e.preventDefault();
             $.confirm({
                 title: "Confirm WITHDRAW",
-                content: "Are you sure?",
-
+                content: function () {
+                    return '' +
+                        '<div class="mb-2">Are you sure you want to withdraw this case from the agent?</div>' +
+                        '<div class="form-group mb-0">' +
+                        '<label for="withdrawReasonInput" class="form-label small font-weight-bold">Remarks <span class="text-danger">*</span></label>' +
+                        '<textarea id="withdrawReasonInput" class="form-control form-control-sm" rows="2" maxlength="500" placeholder="Enter remarks for withdrawal..."></textarea>' +
+                        '<div id="withdrawReasonError" class="text-danger small mt-1 d-none">Please enter remarks before withdrawing.</div>' +
+                        '</div>';
+                },
                 icon: 'fas fa-undo',
                 closeIcon: true,
                 type: 'red',
@@ -107,32 +134,50 @@
                         text: "WITHDRAW ",
                         btnClass: 'btn-danger',
                         action: function () {
+                            var reasonVal = (this.$content.find('#withdrawReasonInput').val() || '').trim();
+
+                            // Remove this block if remarks should be optional
+                            if (!reasonVal) {
+                                this.$content.find('#withdrawReasonError').removeClass('d-none');
+                                this.$content.find('#withdrawReasonInput').focus();
+                                return false;
+                            }
+
                             askConfirmation = false;
+                            $('#withdrawReason').val(reasonVal);
 
                             $("body").addClass("submit-progress-bg");
-                            // Wrap in setTimeout so the UI
-                            // can update the spinners
                             setTimeout(function () {
                                 $(".submit-progress").removeClass("hidden");
                             }, 1);
 
-                            $('#withdraw-case').html("<i class='fas fa-sync fa-spin' aria-hidden='true'></i> Withdraw");
-                            disableAllInteractiveElements();
-
-                            $('#withdraw-form').submit();
-                            var nodes = document.getElementById("article").getElementsByTagName('*');
-                            for (var i = 0; i < nodes.length; i++) {
-                                nodes[i].disabled = true;
+                            $('#submit-case').html("<i class='fas fa-sync fa-spin' aria-hidden='true'></i> Withdraw");
+                            if (typeof disableAllInteractiveElements === 'function') {
+                                disableAllInteractiveElements();
                             }
+
+                            var article = document.getElementById("article");
+                            if (article) {
+                                var controls = article.querySelectorAll('button, a, select, textarea, input:not([type="hidden"])');
+                                for (var i = 0; i < controls.length; i++) {
+                                    controls[i].disabled = true;
+                                }
+                            }
+
+                            // Native form.submit() avoids re-entering jQuery submit and keeps hidden inputs intact
+                            form.submit();
                         }
                     },
                     cancel: {
                         text: "Cancel",
-                        btnClass: 'btn-default'
+                        btnClass: 'btn-default',
+                        action: function () {
+                            $('#withdrawReason').val('');
+                        }
                     }
                 }
             });
         }
-    })
+    });
 });
 
