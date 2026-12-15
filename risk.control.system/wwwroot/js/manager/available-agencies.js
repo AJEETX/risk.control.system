@@ -368,36 +368,34 @@
     });
 
     let askConfirmation = false;
-    // Handle form submission event
+
     $('#checkboxes').on('submit', function (e) {
         var form = this;
 
-        // Iterate over all checkboxes in the table
+        // Remove any previously appended hidden vendor inputs on re-submit
+        $(form).find('input[type="hidden"][name="vendors"]').remove();
+
+        // Iterate over all checkboxes in DataTables (including non-visible pages)
         table.$('input[type="checkbox"]').each(function () {
-            // If checkbox doesn't exist in DOM
-            if (!$.contains(document, this)) {
-                // If checkbox is checked
-                if (this.checked) {
-                    // Create a hidden element
-                    $(form).append(
-                        $('<input>')
-                            .attr('type', 'hidden')
-                            .attr('name', this.name)
-                            .val(this.value)
-                    );
-                }
+            if (!$.contains(document, this) && this.checked) {
+                $(form).append(
+                    $('<input>')
+                        .attr('type', 'hidden')
+                        .attr('name', this.name)
+                        .val(this.value)
+                );
             }
         });
 
-        var checkboxes = $("input[type='checkbox'].vendors");
+        var checkboxes = table.$("input[type='checkbox'].vendors");
         var anyChecked = checkIfAnyChecked(checkboxes);
+
         if (!anyChecked) {
             e.preventDefault();
             $.alert({
                 title: "Submit to Empanel",
                 content: "Please select agency to empanel?",
                 icon: 'fas fa-exclamation-triangle',
-
                 type: 'green',
                 closeIcon: true,
                 buttons: {
@@ -412,9 +410,13 @@
             e.preventDefault();
             $.confirm({
                 title: "Confirm Submit to Empanel",
-                content: "Are you sure?",
+                content: '' +
+                    '<div class="form-group mt-2">' +
+                    '  <p class="mb-2">Are you sure you want to submit the selected agencies?</p>' +
+                    '  <label for="jconfirm-remarks" class="form-label fw-bold">Remarks (optional)</label>' +
+                    '  <textarea id="jconfirm-remarks" class="form-control" rows="2" maxlength="500" placeholder="Enter remarks..."></textarea>' +
+                    '</div>',
                 icon: 'fas fa fa-bookmark',
-
                 type: 'green',
                 closeIcon: true,
                 buttons: {
@@ -422,6 +424,9 @@
                         text: "Submit",
                         btnClass: 'btn-success',
                         action: function () {
+                            var remarksVal = this.$content.find('#jconfirm-remarks').val();
+                            $('#empanel-remarks').val(remarksVal ? remarksVal.trim() : '');
+
                             askConfirmation = true;
                             $("body").addClass("submit-progress-bg");
                             setTimeout(function () {
@@ -434,7 +439,7 @@
                             $('#checkboxes').submit();
                             $('html *').css('cursor', 'not-allowed');
                             $('html a *, html button *').attr('disabled', 'disabled');
-                            $('html a *, html button *').css('pointer-events', 'none')
+                            $('html a *, html button *').css('pointer-events', 'none');
                             $('#empanel-vendors').attr('disabled', 'disabled');
                             $('#empanel-vendors').html("<i class='fas fa-sync fa-spin' aria-hidden='true'></i> Submit to Empanel");
 
@@ -451,6 +456,9 @@
                         text: "Cancel",
                         btnClass: 'btn-default'
                     }
+                },
+                onContentReady: function () {
+                    this.$content.find('#jconfirm-remarks').trigger('focus');
                 }
             });
         }

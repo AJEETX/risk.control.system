@@ -49,7 +49,6 @@ namespace risk.control.system.Controllers.CompanyAdmin
         }
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Breadcrumb("Pending Agencies")]
         public async Task<IActionResult> Agencies(List<string> vendors, string actionType, string? remarks)
         {
             var userEmail = User.Identity?.Name!;
@@ -82,6 +81,43 @@ namespace risk.control.system.Controllers.CompanyAdmin
             var isReject = string.Equals(actionType, "Rejected", StringComparison.OrdinalIgnoreCase);
 
             var (Success, Message) = await _companyAgencyService.ActionAgenciesAsync(userEmail, listOfAgencies, isReject, remarks);
+            _backgroundJobClient.Enqueue(() => _caseNotificationService.NotifyEmpanelmentActioned(userEmail, actionType, _baseUrl));
+            if (Success)
+            {
+
+                var icon = isReject ? "fas fa-thumbs-down" : "fas fa-handshake";
+                var color = isReject ? "red" : "green";
+                _notifyService.Custom(Message, 3, color, icon);
+            }
+            else
+            {
+                _notifyService.Error(Message);
+            }
+
+            return RedirectToAction(nameof(Agencies));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EmpanelAgency(long vendorId, string actionType, string? remarks)
+        {
+            var userEmail = User.Identity?.Name!;
+            remarks = remarks?.Trim() ?? string.Empty;
+            // Basic validation stays in controller
+            if (!ModelState.IsValid)
+            {
+                _notifyService.Error("No agency selected !!!");
+                return RedirectToAction(nameof(Agencies));
+            }
+            if (!string.Equals(actionType, "Approved", StringComparison.OrdinalIgnoreCase) && !string.Equals(actionType, "Rejected", StringComparison.OrdinalIgnoreCase))
+            {
+                _notifyService.Error("Invalid action selected !!!");
+                return RedirectToAction(nameof(Agencies));
+            }
+
+            var isReject = string.Equals(actionType, "Rejected", StringComparison.OrdinalIgnoreCase);
+
+            var (Success, Message) = await _companyAgencyService.ActionAgencyAsync(userEmail, vendorId, isReject, remarks);
             _backgroundJobClient.Enqueue(() => _caseNotificationService.NotifyEmpanelmentActioned(userEmail, actionType, _baseUrl));
             if (Success)
             {

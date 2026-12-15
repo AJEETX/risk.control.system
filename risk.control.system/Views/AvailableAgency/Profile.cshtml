@@ -44,10 +44,23 @@
 						<p class="text-muted mt-2"><i class="fas fa-calendar-alt"></i> Active Since: @Model.ActivatedDate?.ToString("dd-MMM-yyyy")</p>
 
 						<hr />
-
+						<div class="row">
+						<div class="col-6">
 						<a id="edit-profile" asp-controller="AvailableAgency" asp-action="Edit" asp-route-id="@Model.VendorId" class="btn btn-outline-warning btn-block mb-4">
 							<i class='fas fa-edit'></i> Edit Profile
 						</a>
+						</div>
+						<div class="col-6">
+								<form id="empanel-form" asp-controller="AvailableAgency" asp-action="EmpanelAgency" method="post">
+							@Html.AntiForgeryToken()
+							<input type="hidden" name="vendorId" id="empanel-vendor-id" value="@Model.VendorId" />
+									<input type="hidden" name="remarks" id="empanel-remarks" />
+									<button type="button" id="submit-empanel" data-vendor-id="@Model.VendorId" data-agency-name="@Model.Name" class="btn btn-outline-success btn-block mb-4">
+										<i class="fas fa-bookmark"></i> Submit to Empanel
+									</button>
+						</form>
+						</div>
+						</div>
 					</div>
 				</div>
 
@@ -175,4 +188,5 @@
 		await Html.RenderPartialAsync("_ValidationScriptsPartial");
 	}
 	<script src="~/js/common/companies.js"></script>
+	<script src="~/js/company/action-agency.js"></script>
 }

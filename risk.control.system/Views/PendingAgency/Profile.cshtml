@@ -44,6 +44,26 @@
 						<p class="text-muted mt-2"><i class="fas fa-calendar-alt"></i> Created Since: @Model.ActivatedDate?.ToString("dd-MMM-yyyy")</p>
 
 						<hr />
+						<div class="row">
+							<div class="col-md-12">
+								<form id="empanel-form" asp-controller="PendingAgency" asp-action="EmpanelAgency" method="post">
+									@Html.AntiForgeryToken()
+									<input type="hidden" name="vendorId" id="empanel-vendor-id" value="@Model.VendorId" />
+									<input type="hidden" name="actionType" id="actionType" />
+									<input type="hidden" name="remarks" id="remarks" />
+
+									<div class="d-flex flex-nowrap mb-4">
+										<button type="button" id="approve-empanel" data-action="Approved" data-vendor-id="@Model.VendorId" data-agency-name="@Model.Name" class="btn btn-outline-success flex-fill mr-3">
+											<i class="fas fa-handshake"></i> Approve to Empanel
+										</button>
+
+										<button type="button" id="reject-empanel" data-action="Rejected" data-vendor-id="@Model.VendorId" data-agency-name="@Model.Name" class="btn btn-outline-danger flex-fill">
+											<i class="fas fa-thumbs-down"></i> Reject to Empanel
+										</button>
+									</div>
+								</form>
+							</div>
+						</div>
 					</div>
 				</div>
 
@@ -156,4 +176,5 @@
 		await Html.RenderPartialAsync("_ValidationScriptsPartial");
 	}
 	<script src="~/js/common/companies.js"></script>
+	<script src="~/js/company/action-agency.js"></script>
 }

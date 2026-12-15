@@ -70,8 +70,7 @@ namespace risk.control.system.Controllers.Manager
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Breadcrumb("Available Agencies")]
-        public async Task<IActionResult> Agencies(List<string> vendors)
+        public async Task<IActionResult> Agencies(List<string> vendors, string? remarks)
         {
             var userEmail = User.Identity?.Name!;
 
@@ -92,7 +91,7 @@ namespace risk.control.system.Controllers.Manager
                 }
                 listOfAgencies.Add(agencyId);
             }
-            var (Success, Message) = await _companyAgencyService.SubmitEmpanelAgenciesAsync(userEmail, listOfAgencies);
+            var (Success, Message) = await _companyAgencyService.SubmitEmpanelAgenciesAsync(userEmail, listOfAgencies, remarks);
 
             if (Success)
             {
@@ -106,7 +105,32 @@ namespace risk.control.system.Controllers.Manager
 
             return RedirectToAction(nameof(Agencies));
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EmpanelAgency(long vendorId, string? remarks)
+        {
+            var userEmail = User.Identity?.Name!;
+            remarks = remarks?.Trim() ?? string.Empty;
+            // Basic validation stays in controller
+            if (!ModelState.IsValid)
+            {
+                _notifyService.Error("No agency selected !!!");
+                return RedirectToAction(nameof(Agencies));
+            }
+            var (Success, Message) = await _companyAgencyService.SubmitEmpanelAgencyAsync(userEmail, vendorId, remarks);
 
+            if (Success)
+            {
+                _backgroundJobClient.Enqueue(() => _caseNotificationService.NotifyEmpanelmentRequest(userEmail, _baseUrl));
+                _notifyService.Custom(Message, 3, "green", "fas fa fa-bookmark");
+            }
+            else
+            {
+                _notifyService.Error(Message);
+            }
+
+            return RedirectToAction(nameof(Agencies));
+        }
         [Breadcrumb("Agency Profile", FromAction = nameof(Agencies))]
         public async Task<IActionResult> Profile([ModelBinder(BinderType = typeof(EncryptedLongModelBinder))] long id)
         {
