@@ -36,9 +36,10 @@ What happens ([`AppHostSetup`](Infrastructure/AppHostSetup.cs) / [`AppHost`](Inf
    `dotnet run --no-build --launch-profile risk.control.system` (Development settings).
    - **Database:** the app gets `COUNTRY=E2E`, so it uses `risk.control.system/E2E_Database.db`
      (git-ignored), never your `AU_`/`IN_` database. The file is recreated every run.
-   - **Seeding:** the first run seeds from scratch (~4 minutes). A pristine copy is then cached in
-     `bin/Debug/net10.0/e2e-db-template/` and copied in on later runs (startup ~10 s). The cache rebuilds
-     automatically when `Seeds/`, `Models/` or `appsettings*.json` change; force it with `E2E_REFRESH_TEMPLATE=true`.
+   - **Seeding:** the first run seeds from scratch (~4 minutes). The database and its company, agency, and user
+     image files are cached in `bin/Debug/net10.0/e2e-db-template/` and restored on later runs (startup ~10 s).
+     The cache rebuilds automatically when `Seeds/`, `Models/`, `wwwroot/seed/` or `appsettings*.json` change;
+     force it with `E2E_REFRESH_TEMPLATE=true`.
    - Placeholder values for `WEBSITE_SITE_URL` (`localhost.com`), `WEBSITE_NAME`, `WEBSITE_SITE_LOGO`,
      `SAMPLE_MOBILE_*` are passed **only if not already set** in your environment.
    - App output goes to `bin/Debug/net10.0/app-under-test.log`.

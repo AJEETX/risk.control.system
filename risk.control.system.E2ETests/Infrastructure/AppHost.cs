@@ -27,9 +27,8 @@ public sealed class AppHost : IAsyncDisposable
     // The app opens "Data Source={COUNTRY}_Database.db" in the project folder
     // (StartupExtensions/DatabaseServiceExtension.cs). The connection string cannot be overridden from the
     // environment because Program.cs re-adds the appsettings files last, but COUNTRY can, and it is only used
-    // for the file name and seed selection. Any value other than AU/IN seeds both countries, so the AU users
-    // exist. Always forcing it guarantees tests never open (or delete) a developer database.
-    private const string E2ECountry = "AU";
+    // for the file name and seed selection. E2E seeds both countries (including the AU users) in its own DB.
+    private const string E2ECountry = "E2E";
     private const string E2EDatabaseFile = E2ECountry + "_Database.db";
 
     private readonly Process? _process;
@@ -106,7 +105,7 @@ public sealed class AppHost : IAsyncDisposable
             var template = new DatabaseTemplate(projectDir, seedEnvironment);
             if (template.IsValid)
             {
-                template.CopyTo(dbFile);
+                template.CopyTo(dbFile, projectDir);
                 TestContext.Progress.WriteLine($"[E2E] Using fresh database {dbFile} (copied from seeded template)");
             }
             else
@@ -146,8 +145,8 @@ public sealed class AppHost : IAsyncDisposable
                 {
                     try
                     {
-                        templateToSave.SaveFrom(dbFile);
-                        TestContext.Progress.WriteLine("[E2E] Saved seeded database template for faster later runs");
+                        templateToSave.SaveFrom(dbFile, projectDir);
+                        TestContext.Progress.WriteLine("[E2E] Saved seeded database and image files for faster later runs");
                     }
                     catch (Exception ex)
                     {
