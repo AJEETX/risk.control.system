@@ -731,7 +731,6 @@ namespace risk.control.system.Services.Api
 
         private async Task<string> GetOwnerImage(InvestigationTask caseTask)
         {
-            var noDataImagefilePath = Path.Combine(_env.WebRootPath, "img", "no-image.png");
             await using var ctx = _contextFactory.CreateDbContext();
 
             if (caseTask.SubStatus == CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.ALLOCATED_TO_VENDOR || caseTask.SubStatus == CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.SUBMITTED_TO_SUPERVISOR ||
@@ -740,9 +739,7 @@ namespace risk.control.system.Services.Api
                 var agencyUser = await ctx.Vendor.AsNoTracking().FirstOrDefaultAsync(u => u.VendorId == caseTask.VendorId);
                 if (agencyUser != null && !string.IsNullOrWhiteSpace(agencyUser.DocumentUrl))
                 {
-                    var agentImagePath = Path.Combine(_env.ContentRootPath, agencyUser.DocumentUrl);
-                    var agentImageByte = await System.IO.File.ReadAllBytesAsync(agentImagePath);
-                    return string.Format("data:image/*;base64,{0}", Convert.ToBase64String(agentImageByte));
+                    return await _base64FileService.GetBase64FileAsync(agencyUser.DocumentUrl, Applicationsettings.NO_IMAGE);
                 }
             }
             else if (caseTask.SubStatus == CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.ASSIGNED_TO_AGENT)
@@ -750,9 +747,7 @@ namespace risk.control.system.Services.Api
                 var agent = await ctx.ApplicationUser.AsNoTracking().FirstOrDefaultAsync(v => v.Email == caseTask.TaskedAgentEmail);
                 if (agent != null && !string.IsNullOrWhiteSpace(agent.ProfilePictureUrl))
                 {
-                    var agentImagePath = Path.Combine(_env.ContentRootPath, agent.ProfilePictureUrl);
-                    var agentImageByte = await File.ReadAllBytesAsync(agentImagePath);
-                    return string.Format("data:image/*;base64,{0}", Convert.ToBase64String(agentImageByte));
+                    return await _base64FileService.GetBase64FileAsync(agent.ProfilePictureUrl, Applicationsettings.NO_IMAGE);
                 }
             }
             else if (caseTask.SubStatus == CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.SUBMITTED_TO_ASSESSOR ||
@@ -766,12 +761,10 @@ namespace risk.control.system.Services.Api
                 var company = await ctx.ClientCompany.AsNoTracking().FirstOrDefaultAsync(v => v.ClientCompanyId == caseTask.ClientCompanyId);
                 if (company != null && !string.IsNullOrWhiteSpace(company.DocumentUrl))
                 {
-                    var companyImagePath = Path.Combine(_env.ContentRootPath, company.DocumentUrl);
-                    var companyImageByte = await File.ReadAllBytesAsync(companyImagePath);
-                    return string.Format("data:image/*;base64,{0}", Convert.ToBase64String(companyImageByte));
+                    return await _base64FileService.GetBase64FileAsync(company.DocumentUrl, Applicationsettings.NO_IMAGE);
                 }
             }
-            return noDataImagefilePath;
+            return Applicationsettings.NO_IMAGE;
         }
 
         private async Task<string> GetOwner(long caseId)
