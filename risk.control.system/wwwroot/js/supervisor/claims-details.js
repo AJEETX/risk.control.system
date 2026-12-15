@@ -116,6 +116,15 @@
                 },
                 onContentReady: function () {
                     this.$content.find('#declineReasonInput').trigger('focus');
+                    var $textarea = this.$content.find('#declineReasonInput');
+                    var $error = this.$content.find('#declineReasonError');
+
+                    $textarea.on('input paste', function () {
+                        if (($(this).val() || '').trim().length > 0) {
+                            $textarea.removeClass('is-invalid');
+                            $error.addClass('d-none');
+                        }
+                    });
                 }
             });
         }
@@ -197,6 +206,15 @@
                 },
                 onContentReady: function () {
                     this.$content.find('#withdrawReasonInput').trigger('focus');
+                    var $textarea = this.$content.find('#withdrawReasonInput');
+                    var $error = this.$content.find('#withdrawReasonError');
+
+                    $textarea.on('input paste', function () {
+                        if (($(this).val() || '').trim().length > 0) {
+                            $textarea.removeClass('is-invalid');
+                            $error.addClass('d-none');
+                        }
+                    });
                 }
             });
         }

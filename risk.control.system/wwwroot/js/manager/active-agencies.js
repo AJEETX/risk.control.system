@@ -363,6 +363,15 @@
                 },
                 onContentReady: function () {
                     this.$content.find('#depanelRemarks').trigger('focus');
+                    var $textarea = this.$content.find('#depanelRemarks');
+                    var $error = this.$content.find('#depanelRemarksError');
+
+                    $textarea.on('input paste', function () {
+                        if (($(this).val() || '').trim().length > 0) {
+                            $textarea.removeClass('is-invalid');
+                            $error.addClass('d-none');
+                        }
+                    });
                 }
             });
         }

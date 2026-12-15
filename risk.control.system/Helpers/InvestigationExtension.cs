@@ -21,6 +21,12 @@ namespace risk.control.system.Helpers
                 title = $"Agency user: ({caseTask.UpdatedBy}) | {CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.WITHDRAWN_BY_AGENCY} : {caseTask.WithdrawReason}";
                 return $"{contractNumber}  <sup><i class=\"fa fa-asterisk asterik-style{style}\" title=\"{title}\" data-bs-toggle=\"tooltip\" ></i></sup>";
             }
+            else if (caseTask.SubStatus == CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.ALLOCATED_TO_VENDOR && !string.IsNullOrWhiteSpace(caseTask.WithdrawReason))
+            {
+                style = "";
+                title = $"Agency user: ({caseTask.UpdatedBy}) | {CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.WITHDRAWN_BY_COMPANY}: {caseTask.WithdrawReason}";
+                return $"{contractNumber}  <sup><i class=\"fa fa-asterisk asterik-style{style}\" title=\"{title}\" data-bs-toggle=\"tooltip\" ></i></sup>";
+            }
 
             else if (caseTask.SubStatus == CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.REPLY_TO_ASSESSOR)
             {

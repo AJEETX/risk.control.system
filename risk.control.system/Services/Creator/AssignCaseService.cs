@@ -200,6 +200,7 @@ namespace risk.control.system.Services
 
                 foreach (var case2Assign in cases2Assign)
                 {
+                    case2Assign.WithdrawReason = null;
                     case2Assign.CaseOwner = currentUser!.Email;
                     case2Assign.IsNew = true;
                     case2Assign.Updated = DateTime.UtcNow;
@@ -231,6 +232,7 @@ namespace risk.control.system.Services
                 var currentUser = await context.ApplicationUser.AsNoTracking().Include(c => c.ClientCompany).FirstOrDefaultAsync(u => u.Email == userEmail);
                 var caseTask = await context.Investigations.Include(c => c.PolicyDetail).FirstOrDefaultAsync(v => v.Id == caseId);
                 var vendor = await context.Vendor.FindAsync(vendorId);
+                caseTask!.WithdrawReason = null;
                 caseTask!.IsAutoAllocated = autoAllocated;
                 caseTask.IsNew = true;
                 caseTask.IsNewAssignedToAgency = true;

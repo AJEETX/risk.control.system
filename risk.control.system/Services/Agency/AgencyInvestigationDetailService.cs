@@ -155,6 +155,9 @@ namespace risk.control.system.Services.Agency
                 caseTask.SelectedAgentDrivingDurationInSeconds = durationInSeconds;
                 caseTask.SelectedAgentDrivingMap = string.Format(drivingMap, "400", "400");
                 caseTask.TaskToAgentTime = DateTime.UtcNow;
+
+                caseTask.WithdrawReason = null;
+
                 context.Investigations.Update(caseTask);
                 var rows = await context.SaveChangesAsync(null, false);
                 await timelineService.UpdateTaskStatus(caseTask.Id, currentUser);
