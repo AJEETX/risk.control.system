@@ -82,6 +82,33 @@ namespace risk.control.system.Controllers.Manager
             return RedirectToAction(nameof(Agencies));
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DepanelAgency(long vendorId, string? remarks)
+        {
+            var userEmail = User.Identity?.Name!;
+            remarks = remarks?.Trim(); // Trim the remarks to remove leading/trailing whitespace
+            // Basic validation
+            if (!ModelState.IsValid || vendorId <= 0)
+            {
+                _notifyService.Error("No agency selected !!!");
+                return RedirectToAction(nameof(Agencies));
+            }
+
+            var (Success, Message) = await _companyAgencyService.DepanelAgencyAsync(userEmail, vendorId, remarks);
+
+            if (Success)
+            {
+                _notifyService.Custom(Message, 3, "orange", "far fa-hand-pointer");
+            }
+            else
+            {
+                _notifyService.Error(Message);
+            }
+
+            return RedirectToAction(nameof(Agencies));
+        }
+
         [Breadcrumb("Agency Profile", FromAction = nameof(Agencies))]
         public async Task<IActionResult> Profile([ModelBinder(BinderType = typeof(EncryptedLongModelBinder))] long id)
         {

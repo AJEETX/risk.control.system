@@ -11,6 +11,7 @@
         <partial name="_Upload" model="Model"/>
 		<form id="checkboxes" asp-action="Agencies" method="post" enctype="multipart/form-data">
 			@Html.AntiForgeryToken()
+			<input type="hidden" id="empanel-remarks" name="remarks" />
 			<div class="card-body">
 				<div class="submit-progress hidden">
 					<i class="fas fa-sync fa-spin fa-4x fa-fw"></i>

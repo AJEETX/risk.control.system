@@ -320,7 +320,7 @@
                     return '' +
                         '<div class="mb-2">' + promptText + '</div>' +
                         '<div class="form-group mb-0">' +
-                        '<label for="popupComment" class="form-label small font-weight-bold">Comment' + (isReject ? ' <span class="text-danger">*</span>' : ' (Optional)') + '</label>' +
+                        '<label for="popupComment" class="form-label small font-weight-bold">Remarks' + (isReject ? ' <span class="text-danger">*</span>' : ' (Optional)') + '</label>' +
                         '<textarea id="popupComment" class="form-control" rows="2" maxlength="500" placeholder="' + placeholder + '"></textarea>' +
                         '<div id="popupCommentError" class="text-danger small mt-1 d-none">Please enter a comment before rejecting.</div>' +
                         '</div>';
@@ -334,13 +334,19 @@
                         btnClass: isReject ? 'btn-danger' : 'btn-success',
                         action: function () {
                             var commentVal = (this.$content.find('#popupComment').val() || '').trim();
+                            var $error = this.$content.find('#popupCommentError');
+                            var $textarea = this.$content.find('#popupComment');
 
                             // Require a comment when rejecting (remove this block if optional for Reject too)
                             if (isReject && !commentVal) {
-                                this.$content.find('#popupCommentError').removeClass('d-none');
-                                this.$content.find('#popupComment').focus();
+                                $textarea.addClass('is-invalid');
+                                $error.removeClass('d-none');
+                                $textarea.focus();
                                 return false; // Keep popup open
                             }
+
+                            $textarea.removeClass('is-invalid');
+                            $error.addClass('d-none');
 
                             askConfirmation = true;
                             $('#actionType').val(actionName);
@@ -391,6 +397,9 @@
                             $('#remarks').val('');
                         }
                     }
+                },
+                onContentReady: function () {
+                    this.$content.find('#popupComment').trigger('focus');
                 }
             });
         }
