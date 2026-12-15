@@ -252,12 +252,20 @@ $(document).ready(function () {
                         action: function () {
                             var reasonVal = (this.$content.find('#withdrawReasonInput').val() || '').trim();
 
+                            var $textarea = this.$content.find('#withdrawReasonInput');
+                            var $error = this.$content.find('#withdrawReasonError');
+
                             // Remove this check if reason is optional
                             if (!reasonVal) {
-                                this.$content.find('#withdrawReasonError').removeClass('d-none');
-                                this.$content.find('#withdrawReasonInput').focus();
+                                $textarea.addClass('is-invalid');
+                                $error.removeClass('d-none');
+                                $textarea.focus();
+
                                 return false;
                             }
+
+                            $textarea.removeClass('is-invalid');
+                            $error.addClass('d-none');
 
                             withdrawAskConfirmation = false;
                             $('#withdrawReason').val(reasonVal);
@@ -291,6 +299,9 @@ $(document).ready(function () {
                             $('#withdrawReason').val('');
                         }
                     }
+                },
+                onContentReady: function () {
+                    this.$content.find('#withdrawReasonInput').trigger('focus');
                 }
             });
         }

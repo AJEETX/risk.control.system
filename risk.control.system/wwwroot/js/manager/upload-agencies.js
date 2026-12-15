@@ -39,7 +39,7 @@
                         $(".submit-progress").removeClass("hidden");
                         $("#agency-upload-button")
                             .prop("disabled", true)
-                            .html("<i class='fas fa-sync fa-spin' aria-hidden='true'></i> Uploading...");
+                            .html("<i class='fas fa-sync fa-spin' aria-hidden='true'></i> Upload");
 
                         setTimeout(function () {
                             HTMLFormElement.prototype.submit.call(form);

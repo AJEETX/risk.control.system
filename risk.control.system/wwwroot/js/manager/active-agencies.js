@@ -300,16 +300,21 @@
                 closeIcon: true,
                 buttons: {
                     confirm: {
-                        text: "Submit",
+                        text: "Depanel",
                         btnClass: 'btn-warning',
                         action: function () {
                             var remarksVal = (this.$content.find('#depanelRemarks').val() || '').trim();
-
+                            var $error = this.$content.find('#depanelRemarksError');
+                            var $textarea = this.$content.find('#depanelRemarks');
                             if (!remarksVal) {
-                                this.$content.find('#depanelRemarksError').removeClass('d-none');
-                                this.$content.find('#depanelRemarks').focus();
+                                $textarea.addClass('is-invalid');
+                                $error.removeClass('d-none');
+                                $textarea.focus();
                                 return false;
                             }
+
+                            $textarea.removeClass('is-invalid');
+                            $error.addClass('d-none');
 
                             askConfirmation = true;
                             $('#remarks').val(remarksVal);
@@ -355,6 +360,9 @@
                             $('#remarks').val('');
                         }
                     }
+                },
+                onContentReady: function () {
+                    this.$content.find('#depanelRemarks').trigger('focus');
                 }
             });
         }
