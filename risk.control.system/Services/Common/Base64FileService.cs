@@ -25,7 +25,10 @@
 
         public async Task<byte[]> GetByteFileAsync(string relativePath)
         {
+            if (string.IsNullOrEmpty(relativePath)) return Array.Empty<byte>();
+
             var fullPath = Path.Combine(_env.ContentRootPath, relativePath);
+            if (!File.Exists(fullPath)) return Array.Empty<byte>();
 
             byte[] bytes = await File.ReadAllBytesAsync(fullPath);
             return bytes;

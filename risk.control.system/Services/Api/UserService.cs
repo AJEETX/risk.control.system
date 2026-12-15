@@ -128,7 +128,7 @@ namespace risk.control.system.Services.Api
             }
         }
 
-        private string GetCountryFlagPath(string? countryCode)
+        private static string GetCountryFlagPath(string? countryCode)
         {
             var code = countryCode?.ToLower() ?? "in";
             return $"/flags/{code}.png";

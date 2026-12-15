@@ -18,40 +18,42 @@ namespace risk.control.system.Services.Company
     }
 
     internal class CompanyService(
-            IWebHostEnvironment env,
             ISmsService smsService,
             IEncryptionService encryptionService,
             ApplicationDbContext context,
             IValidateImageService validateImageService,
             IPhoneService phoneService,
             IFeatureManager featureManager,
-            IFileStorageService fileStorageService) : ICompanyService
+            IFileStorageService fileStorageService,
+            IBase64FileService base64FileService) : ICompanyService
     {
         private readonly IEncryptionService _encryptionService = encryptionService;
-        private readonly IWebHostEnvironment _env = env;
         private readonly ISmsService _smsService = smsService;
         private readonly ApplicationDbContext _context = context;
         private readonly IValidateImageService _validateImageService = validateImageService;
         private readonly IPhoneService _phoneService = phoneService;
         private readonly IFeatureManager _featureManager = featureManager;
         private readonly IFileStorageService _fileStorageService = fileStorageService;
+        private readonly IBase64FileService _base64FileService = base64FileService;
 
         public async Task<object[]> GetCompanies()
         {
-            var companies = _context.ClientCompany.
-                 Where(v => !v.Deleted)
+            var companies = await _context.ClientCompany
+                 .Where(v => !v.Deleted)
                  .Include(v => v.Country)
                  .Include(v => v.PinCode)
                  .Include(v => v.District)
-                 .Include(v => v.State).OrderBy(o => o.Name);
+                 .Include(v => v.State)
+                 .OrderBy(o => o.Name)
+                 .ToListAsync();
 
-            var result =
-                companies.Select(u =>
-                new
+            var resultTasks = companies.Select(async u =>
+            {
+                var document = await _base64FileService.GetBase64FileAsync(u.DocumentUrl!, Applicationsettings.NO_IMAGE);
+                return new
                 {
                     Id = _encryptionService.ProtectId(u.ClientCompanyId),
-                    Document = string.IsNullOrWhiteSpace(u.DocumentUrl) ? Applicationsettings.NO_IMAGE : string.Format("data:image/*;base64,{0}", Convert.ToBase64String(System.IO.File.ReadAllBytes(
-                    Path.Combine(_env.ContentRootPath, u.DocumentUrl)))),
+                    Document = document,
                     Domain = u.Email,
                     Name = u.Name,
                     //Code = u.Code,
@@ -68,10 +70,13 @@ namespace risk.control.system.Services.Company
                     UpdatedBy = u.UpdatedBy,
                     IsUpdated = u.IsUpdated,
                     LastModified = u.Updated
-                })?.ToArray();
-            companies.ToList().ForEach(u => u.IsUpdated = false);
+                };
+            });
+
+            var result = await Task.WhenAll(resultTasks);
+            companies.ForEach(u => u.IsUpdated = false);
             await _context.SaveChangesAsync(null, false);
-            return result!;
+            return result;
         }
 
         public async Task<(bool Success, Dictionary<string, string> Errors)> EditAsync(string userEmail, ClientCompany model, string portal_base_url)
