@@ -57,7 +57,14 @@ public abstract class E2ETestBase : PageTest
         await Expect(button).ToBeVisibleAsync();
         await button.ClickAsync();
     }
-
+    protected async Task ConfirmWithdrawDeclineAsync(string buttonText, string inputBoxId)
+    {
+        var button = Page.Locator(".jconfirm-box button", new() { HasTextString = buttonText }).First;
+        var inputBox = Page.Locator($"#{inputBoxId}");
+        await inputBox.FillAsync("Test withdraw reason");
+        await Expect(button).ToBeVisibleAsync();
+        await button.ClickAsync();
+    }
     /// <summary>Asserts a Notyf toast containing <paramref name="text"/> is shown.</summary>
     protected async Task ExpectToastAsync(string text)
     {

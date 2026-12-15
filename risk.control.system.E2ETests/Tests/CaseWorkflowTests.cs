@@ -54,7 +54,7 @@ public class CaseWorkflowTests : E2ETestBase
         await Expect(Page).ToHaveURLAsync(new Regex("/CaseActive/ActiveDetail", RegexOptions.IgnoreCase));
 
         await Page.Locator("#submit-case").ClickAsync();
-        await ConfirmAsync("Withdraw");
+        await ConfirmWithdrawDeclineAsync("Withdraw", "withdrawReasonInput");
 
         // Withdrawn cases go back to the creator's Add/Assign list and can be reassigned.
         await Expect(Page).ToHaveURLAsync(new Regex("/AddAssign/New", RegexOptions.IgnoreCase), new() { Timeout = 15_000 });
@@ -74,7 +74,7 @@ public class CaseWorkflowTests : E2ETestBase
         await Expect(Page).ToHaveURLAsync(new Regex("/VendorInvestigation/CaseDetail", RegexOptions.IgnoreCase));
 
         await Page.Locator("#submit-case").ClickAsync();
-        await ConfirmAsync("DECLINE");
+        await ConfirmWithdrawDeclineAsync("DECLINE", "declineReasonInput");
         await Expect(Page).Not.ToHaveURLAsync(new Regex("/VendorInvestigation/CaseDetail", RegexOptions.IgnoreCase), new() { Timeout = 15_000 });
         await LogoutAsync();
 
