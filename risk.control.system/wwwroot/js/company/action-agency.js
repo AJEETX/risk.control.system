@@ -104,6 +104,15 @@
             },
             onContentReady: function () {
                 this.$content.find('#empanel-confirm-remarks').trigger('focus');
+                var $textarea = this.$content.find('#empanel-confirm-remarks');
+                var $error = this.$content.find('#empanel-remarks-error');
+
+                $textarea.on('input paste', function () {
+                    if (($(this).val() || '').trim().length > 0) {
+                        $textarea.removeClass('is-invalid');
+                        $error.addClass('d-none');
+                    }
+                });
             }
         });
     });
@@ -161,6 +170,15 @@
             },
             onContentReady: function () {
                 this.$content.find('#depanel-confirm-remarks').trigger('focus');
+                var $textarea = this.$content.find('#depanel-confirm-remarks');
+                var $error = this.$content.find('#depanel-remarks-error');
+
+                $textarea.on('input paste', function () {
+                    if (($(this).val() || '').trim().length > 0) {
+                        $textarea.removeClass('is-invalid');
+                        $error.addClass('d-none');
+                    }
+                });
             }
         });
     });

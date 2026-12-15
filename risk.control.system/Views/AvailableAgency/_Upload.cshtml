@@ -6,6 +6,9 @@
     }
     <form id="agency-upload-form" asp-controller="AvailableAgency" asp-action="Upload" method="post" enctype="multipart/form-data">
         <div class="card shadow-lg border-1 rounded-lg p-3">
+            <div class="submit-progress hidden">
+                <i class="fas fa-sync fa-spin fa-4x fa-fw"></i>
+            </div>
             <div class="form-check form-switch mb-3">
                 <label for="file">Upload Agency(s) </label>
                 <small class="form-text text-muted">Maximum ZIP size: 25 MB. Include one CSV and the three named images in a folder for each agency. 
@@ -15,7 +18,7 @@
                 </small>
             </div>
             <div class="input-group">
-                <input id="file" name="file" type="file" class="form-control remarks" accept=".zip" required data-bs-toggle="tooltip" title="Select a ZIP file" />
+                <input id="postedFile" name="postedFile" type="file" class="form-control remarks" accept=".zip" data-bs-toggle="tooltip" title="Select a ZIP file" />
                 <button id="agency-upload-button" type="submit" class="btn btn-info" disabled><i class="fas fa-upload"></i> Upload </button>
 
             </div>

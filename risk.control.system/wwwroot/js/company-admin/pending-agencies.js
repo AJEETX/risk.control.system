@@ -284,14 +284,14 @@
         var actionName = selectedAction || $('#actionType').val() || 'Approved';
         var isReject = actionName === 'Rejected';
         var checkedValues = getCheckedVendorValues();
-
+        var titleName = isReject ? 'Reject' : 'Approve';
         if (checkedValues.length === 0) {
             e.preventDefault();
             $.alert({
-                title: actionName,
+                title: titleName,
                 content: isReject
                     ? "Please select at least one agency to reject."
-                    : "Please select an agency to empanel.",
+                    : "Please select an agency to approve.",
                 icon: 'fas fa-exclamation-triangle',
                 type: isReject ? 'red' : 'green',
                 closeIcon: true,
@@ -400,6 +400,18 @@
                 },
                 onContentReady: function () {
                     this.$content.find('#popupComment').trigger('focus');
+                    if (isReject) {
+                        var $textarea = this.$content.find('#popupComment');
+                        var $error = this.$content.find('#popupCommentError');
+
+                        $textarea.on('input paste', function () {
+                            if (($(this).val() || '').trim().length > 0) {
+                                $textarea.removeClass('is-invalid');
+                                $error.addClass('d-none');
+                            }
+                        });
+                    }
+                    
                 }
             });
         }
