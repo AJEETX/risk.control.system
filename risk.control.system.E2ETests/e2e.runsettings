@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Local E2E settings: visible browser, slowed down so you can watch.
+  Local E2E settings: visible full-screen browser, slowed down so you can watch.
   Used automatically by Visual Studio Test Explorer, VS Code (C# Dev Kit) and `dotnet test`
   via <RunSettingsFilePath> in the .csproj.
 
@@ -27,6 +27,7 @@
     <LaunchOptions>
       <Headless>false</Headless>
       <SlowMo>500</SlowMo>
+      <Args>["--start-fullscreen"]</Args>
     </LaunchOptions>
   </Playwright>
 </RunSettings>
