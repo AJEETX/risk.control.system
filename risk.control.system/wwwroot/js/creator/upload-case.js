@@ -1,4 +1,13 @@
 ﻿$(document).ready(function () {
+    function escapeAttr(value) {
+        return String(value)
+            .replace(/[\r\n]+/g, " ")
+            .replace(/&/g, "&amp;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+    }
     // Initially disable the upload button
     $("#UploadFileButton").prop("disabled", true);
 
@@ -131,55 +140,84 @@
             },
             {
                 data: "message",
-                "bSortable": false,
+                bSortable: false,
                 render: function (data, type, row) {
                     if (!data) return "";
+
+                    const safeText = escapeAttr(data);
+                    let colorClass = "i-grey";
+
                     if (row.completed) {
-                        return `<span class="custom-message-badge i-blue" title="${data}">${data}</span>`;
-                    } else if (row.status == 'Error') {
-                        return `<span class="custom-message-badge i-red" title="${data}">${data}</span>`;
-                    } else {
-                        return `<span class="custom-message-badge i-grey"  title="${data}">${data}</span>`;
+                        colorClass = "i-blue";
+                    } else if (row.status === "Error") {
+                        colorClass = "i-red";
                     }
+
+                    return `<span class="custom-message-badge ${colorClass}" title="${safeText}">${safeText}</span>`;
                 }
             },
             {
                 "data": null,
                 "bSortable": false,
                 "render": function (data, type, row) {
-                    var img = '';
                     var title = row.directAssign ? "Assigned" : "Uploaded";
-                    if (row.status == 'Error' && row.recordCount == 0 && row.message != "Error uploading the file") {
-                        img += `<div class='btn-xs upload-exceed' title='Limit exceeded' data-bs-toggle='tooltip'> <i class='fas fa-times-circle i-orangered'></i> Exceeded</div>`;
-                    }
-                    else if (row.hasError && row.message == "Error uploading the file") {
+                    let img = "";
+                    const message = row.message ?? "";
+
+                    if (row.status === "Error" && row.recordCount === 0 && message.includes("Case limit reached of")) {
                         img += `
-                            <button class="btn btn-xs btn-danger upload-err"
-                                    data-id="${row.id}"
-                                    data-url="/CaseUpload/DownloadErrorLog"
-                                    data-bs-toggle="tooltip"
-                                    title="Download Error file">
-                                <i class="fa fa-download"></i> Error File
-                            </button>`;
+                        <div class="btn btn-xs upload-exceed" title="Limit exceeded" data-bs-toggle="tooltip">
+                            <i class="fas fa-times-circle i-orangered"></i> Exceeded
+                        </div>`;
                     }
-
-                    else if (!row.hasError && row.status == 'Completed') {
-                        img += `<div class='btn btn-xs i-green upload-success' title='${title} Successfully' data-bs-toggle='tooltip'><i class='fa fa-check'></i> ${title} </div> `;
+                    else if (row.hasError && message === "Error uploading the file") {
+                                    img += `
+                        <button type="button"
+                                class="btn btn-xs btn-danger upload-err"
+                                data-id="${row.id}"
+                                data-url="/CaseUpload/DownloadErrorLog"
+                                data-bs-toggle="tooltip"
+                                title="Download Error file">
+                            <i class="fa fa-download"></i> Error File
+                        </button>`;
                     }
-                    else if (row.status == 'Processing') {
-                        img += `<div class='upload-progress' title='Action in-progress' data-bs-toggle='tooltip'><i class='fas fa-sync fa-spin i-grey'></i> </div>`;
-                    }
+                    else if (row.status === "Error" && row.recordCount === 0) {
+                        img += `
+                        <div class="btn btn-xs upload-exceed" title="Bad data" data-bs-toggle="tooltip">
+                            <i class="fas fa-times-circle i-orangered"></i> Bad data
+                        </div>`;
+                    } 
+                    else if (!row.hasError && row.status === "Completed") {
+                                    img += `
+                        <div class="btn btn-xs i-green upload-success" title="${title} Successfully" data-bs-toggle="tooltip">
+                            <i class="fa fa-check"></i> ${title}
+                        </div>`;
+                                } else if (row.status === "Processing") {
+                                    img += `
+                        <div class="upload-progress" title="Action in-progress" data-bs-toggle="tooltip">
+                            <i class="fas fa-sync fa-spin i-grey"></i>
+                        </div>`;
+                                }
 
-                    img += `
-                            <button class="btn btn-xs btn-primary upload-download"
-                                    data-id="${row.id}"
-                                    data-url="/CaseUpload/DownloadLog"
-                                    data-bs-toggle="tooltip"
-                                    title="Download upload file">
-                                <i class="fa fa-download"></i> Download
-                            </button>`;
+                                img += `
+                    <button type="button"
+                            class="btn btn-xs btn-primary upload-download"
+                            data-id="${row.id}"
+                            data-url="/CaseUpload/DownloadLog"
+                            data-bs-toggle="tooltip"
+                            title="Download upload file">
+                        <i class="fa fa-download"></i> Download
+                    </button>`;
 
-                    img += '<button class="btn-xs btn-danger upload-delete" data-id="' + row.id + '" title="Delete" data-bs-toggle="tooltip"><i class="fa fa-trash"></i> Delete </button>';
+                                img += `
+                    <button type="button"
+                            class="btn btn-xs btn-danger upload-delete"
+                            data-id="${row.id}"
+                            data-bs-toggle="tooltip"
+                            title="Delete">
+                        <i class="fa fa-trash"></i> Delete
+                    </button>`;
+
                     return img;
                 }
             }

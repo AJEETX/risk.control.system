@@ -365,6 +365,7 @@ namespace risk.control.system.Controllers.Mobile
                 var assignedToAgentStatus = CONSTANTS.CASE_STATUS.CASE_SUBSTATUS.ASSIGNED_TO_AGENT;
 
                 var claims = await _context.Investigations
+                .AsNoTracking()
                 .Include(c => c.PolicyDetail)
                .Include(c => c.BeneficiaryDetail)
                 .ThenInclude(c => c!.Country)
@@ -386,34 +387,33 @@ namespace risk.control.system.Controllers.Mobile
                 i.SubStatus == assignedToAgentStatus &&
                 i.TaskedAgentEmail == agent.Email).ToListAsync();
 
-                var claim2Agent = claims
-                    .Select(c =>
-                    new
+                var claim2Agent = new List<object>(claims.Count);
+                foreach (var c in claims)
+                {
+                    var documentPhoto = await ReadImageAsBase64Async(c.PolicyDetail?.DocumentPath, Applicationsettings.NO_POLICY_IMAGE);
+                    var customerPhoto = await ReadImageAsBase64Async(c.CustomerDetail?.ImagePath, Applicationsettings.GUEST_USER);
+                    var beneficiaryPhoto = await ReadImageAsBase64Async(c.BeneficiaryDetail?.ImagePath, Applicationsettings.GUEST_USER);
+
+                    claim2Agent.Add(new
                     {
                         claimId = c.Id,
                         Registered = agent.Active && !string.IsNullOrWhiteSpace(agent.MobileUId),
                         claimType = c.PolicyDetail!.InsuranceType == InsuranceType.CLAIM ? ClaimType.DEATH.GetEnumDisplayName() : ClaimType.HEALTH.GetEnumDisplayName(),
-                        DocumentPhoto = c.PolicyDetail.DocumentPath != null ?
-                        Convert.ToBase64String(System.IO.File.ReadAllBytes(Path.Combine(_env.ContentRootPath, c.PolicyDetail.DocumentPath))) :
-                        Applicationsettings.NO_POLICY_IMAGE,
+                        DocumentPhoto = documentPhoto,
                         CustomerName = c.CustomerDetail!.Name,
                         CustomerEmail = email,
                         PolicyNumber = c.PolicyDetail.ContractNumber,
                         Gender = c.CustomerDetail.Gender!.GetEnumDisplayName(),
                         c.CustomerDetail.Addressline,
                         c.CustomerDetail.PinCode!.Code,
-                        CustomerPhoto = c?.CustomerDetail.ImagePath != null ?
-                        Convert.ToBase64String(System.IO.File.ReadAllBytes(Path.Combine(_env.ContentRootPath, c?.CustomerDetail.ImagePath!))) :
-                        Applicationsettings.GUEST_USER,
-                        Country = c!.CustomerDetail.Country!.Name,
+                        CustomerPhoto = customerPhoto,
+                        Country = c.CustomerDetail.Country!.Name,
                         State = c.CustomerDetail.State!.Name,
                         District = c.CustomerDetail.District!.Name,
                         Locations = new
                         {
                             c.BeneficiaryDetail!.BeneficiaryDetailId,
-                            Photo = c.BeneficiaryDetail?.ImagePath != null ?
-                            Convert.ToBase64String(System.IO.File.ReadAllBytes(Path.Combine(_env.ContentRootPath, c.BeneficiaryDetail.ImagePath))) :
-                            Applicationsettings.GUEST_USER,
+                            Photo = beneficiaryPhoto,
                             c.BeneficiaryDetail!.Country!.Name,
                             BeneficiaryName = c.BeneficiaryDetail.Name,
                             c.BeneficiaryDetail.Addressline,
@@ -421,7 +421,8 @@ namespace risk.control.system.Controllers.Mobile
                             District = c.BeneficiaryDetail.District!.Name,
                             State = c.BeneficiaryDetail.State!.Name
                         }
-                    })?.ToList();
+                    });
+                }
                 return Ok(claim2Agent);
             }
             catch (Exception ex)
@@ -567,19 +568,19 @@ namespace risk.control.system.Controllers.Mobile
                     .Include(c => c.Country)
                     .FirstOrDefaultAsync(c => c.InvestigationTaskId == caseId);
 
+                if (beneficiary == null)
+                {
+                    return NotFound("Beneficiary not found.");
+                }
+
                 object locations = null!;
                 if (await _featureManager.IsEnabledAsync(FeatureFlags.ENABLE_REAL_TIME_REPORT_TEMPlATE))
                 {
                     locations = await _cloneReportService.GetReportTemplate(caseId, agent.Email!);
                 }
-                var docPath = Path.Combine(_env.ContentRootPath, caseDetail!.PolicyDetail!.DocumentPath!);
-                var docByte = System.IO.File.ReadAllBytes(docPath);
-                var docBase64 = Convert.ToBase64String(docByte);
-                var documentPhoto = caseDetail.PolicyDetail.DocumentPath != null ? docBase64 : Applicationsettings.NO_POLICY_IMAGE;
-                var customerPhoto = caseDetail.CustomerDetail!.ImagePath != null ?
-                            Convert.ToBase64String(System.IO.File.ReadAllBytes(Path.Combine(_env.ContentRootPath, caseDetail.CustomerDetail.ImagePath))) : Applicationsettings.GUEST_USER;
-                var beneficiaryPhoto = beneficiary!.ImagePath != null ?
-                            Convert.ToBase64String(System.IO.File.ReadAllBytes(Path.Combine(_env.ContentRootPath, beneficiary.ImagePath))) : Applicationsettings.GUEST_USER;
+                var documentPhoto = await ReadImageAsBase64Async(caseDetail!.PolicyDetail!.DocumentPath, Applicationsettings.NO_POLICY_IMAGE);
+                var customerPhoto = await ReadImageAsBase64Async(caseDetail.CustomerDetail?.ImagePath, Applicationsettings.GUEST_USER);
+                var beneficiaryPhoto = await ReadImageAsBase64Async(beneficiary?.ImagePath, Applicationsettings.GUEST_USER);
                 return Ok(
                     new
                     {
@@ -597,7 +598,7 @@ namespace risk.control.system.Controllers.Mobile
                         },
                         beneficiary = new
                         {
-                            BeneficiaryId = beneficiary.BeneficiaryDetailId,
+                            BeneficiaryId = beneficiary!.BeneficiaryDetailId,
                             Name = beneficiary.Name,
                             Photo = beneficiaryPhoto,
                             Relation = beneficiary.BeneficiaryRelation!.Name,
@@ -608,7 +609,7 @@ namespace risk.control.system.Controllers.Mobile
                         },
                         Customer = new
                         {
-                            Name = caseDetail.CustomerDetail.Name,
+                            Name = caseDetail.CustomerDetail!.Name,
                             Occupation = caseDetail.CustomerDetail.Occupation!.GetEnumDisplayName(),
                             Photo = customerPhoto,
                             Income = caseDetail.CustomerDetail.Income!.GetEnumDisplayName(),
@@ -975,6 +976,23 @@ namespace risk.control.system.Controllers.Mobile
         {
             var result = await _agentMeetingSetupService.GetAgentCallInfo(caseId);
             return Ok(result);
+        }
+
+        private async Task<string> ReadImageAsBase64Async(string? relativePath, string fallback)
+        {
+            if (string.IsNullOrWhiteSpace(relativePath))
+            {
+                return fallback;
+            }
+
+            var fullPath = Path.Combine(_env.ContentRootPath, relativePath);
+            if (!System.IO.File.Exists(fullPath))
+            {
+                return fallback;
+            }
+
+            var bytes = await System.IO.File.ReadAllBytesAsync(fullPath);
+            return Convert.ToBase64String(bytes);
         }
     }
 }

@@ -27,6 +27,19 @@ namespace risk.control.system.Models
                     ));
                 }
             }
+
+            builder.Entity<InvestigationTask>()
+                .HasIndex(x => new { x.ClientCompanyId, x.Deleted, x.Status, x.SubStatus });
+            builder.Entity<InvestigationTask>()
+                .HasIndex(x => new { x.VendorId, x.Deleted, x.Status, x.SubStatus });
+            builder.Entity<InvestigationTask>()
+                .HasIndex(x => new { x.VendorId, x.Deleted, x.SubStatus, x.TaskedAgentEmail });
+            builder.Entity<InvestigationTask>()
+                .HasIndex(x => new { x.Deleted, x.Created });
+            builder.Entity<ApplicationUser>()
+                .HasIndex(x => new { x.ClientCompanyId, x.Email });
+            builder.Entity<ApplicationUser>()
+                .HasIndex(x => new { x.VendorId, x.IsVendorAdmin, x.Email });
         }
 
         public virtual DbSet<SmsForCase> SmsForCase { get; set; }

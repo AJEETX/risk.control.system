@@ -45,54 +45,46 @@ namespace risk.control.system.Services.Common
 
         private async Task<Dictionary<string, int>> CalculateAgencyCaseStatus(string userEmail, InsuranceType insuranceType)
         {
-            var vendorCaseCount = new Dictionary<string, int>();
             await using var _context = await _contextFactory.CreateDbContextAsync();
 
-            var companyUser = await _context.ApplicationUser.AsNoTracking().FirstOrDefaultAsync(c => c.Email == userEmail);
+            var companyUserExists = await _context.ApplicationUser
+                .Where(u => u.Email == userEmail)
+                .Select(u => u.Id)
+                .AnyAsync();
 
-            List<Vendor> existingVendors = await _context.Vendor.AsNoTracking().ToListAsync();
-
-            if (companyUser == null)
+            if (!companyUserExists)
             {
-                return vendorCaseCount;
+                return new Dictionary<string, int>();
             }
 
-            var claimsCases = _context.Investigations.AsNoTracking()
-               .Include(c => c.PolicyDetail).Where(c => c.PolicyDetail!.InsuranceType == insuranceType &&
-               !c.Deleted && c.VendorId.HasValue &&
-                                (c.SubStatus == allocatedStatus ||
-                                c.SubStatus == assignedToAgentStatus ||
-                                c.SubStatus == enquiryStatus ||
-                                c.SubStatus == submitted2SuperStatus));
+            var caseCounts = await _context.Investigations
+                .Where(c => c.PolicyDetail != null &&
+                            c.PolicyDetail.InsuranceType == insuranceType &&
+                            !c.Deleted &&
+                            c.VendorId.HasValue &&
+                            (c.SubStatus == allocatedStatus ||
+                             c.SubStatus == assignedToAgentStatus ||
+                             c.SubStatus == enquiryStatus ||
+                             c.SubStatus == submitted2SuperStatus))
+                .GroupBy(c => c.VendorId!.Value)
+                .Select(g => new { VendorId = g.Key, Count = g.Count() })
+                .ToListAsync();
 
-            int countOfCases = 0;
-            foreach (var claimsCase in claimsCases)
+            if (caseCounts.Count == 0)
             {
-                if (!vendorCaseCount.TryGetValue(claimsCase.VendorId!.Value.ToString(), out countOfCases))
-                {
-                    vendorCaseCount.Add(claimsCase.VendorId.Value.ToString(), 1);
-                }
-                else
-                {
-                    int currentCount = vendorCaseCount[claimsCase.VendorId.Value.ToString()];
-                    ++currentCount;
-                    vendorCaseCount[claimsCase.VendorId.Value.ToString()] = currentCount;
-                }
+                return new Dictionary<string, int>();
             }
 
-            Dictionary<string, int> vendorWithCaseCounts = new();
+            var vendorIds = caseCounts.Select(c => c.VendorId).ToList();
+            var vendors = await _context.Vendor
+                .Where(v => vendorIds.Contains(v.VendorId))
+                .Select(v => new { v.VendorId, v.Name })
+                .ToListAsync();
 
-            foreach (var existingVendor in existingVendors)
-            {
-                foreach (var vendorCase in vendorCaseCount)
-                {
-                    if (vendorCase.Key == existingVendor.VendorId.ToString())
-                    {
-                        vendorWithCaseCounts.Add(existingVendor.Name, vendorCase.Value);
-                    }
-                }
-            }
-            return vendorWithCaseCounts;
+            var countsByVendor = caseCounts.ToDictionary(c => c.VendorId, c => c.Count);
+            return vendors
+                .Where(v => countsByVendor.ContainsKey(v.VendorId))
+                .ToDictionary(v => v.Name, v => countsByVendor[v.VendorId]);
         }
 
         public async Task<Dictionary<string, int>> CalculateAgentCaseStatus(string userEmail)
