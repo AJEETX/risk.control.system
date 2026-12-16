@@ -11,7 +11,10 @@ database**: no need to run the main project first, and your dev data is never to
 | [`RolePageSmokeTests`](Tests/RolePageSmokeTests.cs) | Every sidebar page for every seeded role loads: no error page, main table/form visible, data endpoint returns 200. Plus: typing in each server-side table's search box does not error. |
 | [`AccessControlTests`](Tests/AccessControlTests.cs) | Roles are redirected to login when opening other roles' pages |
 | [`ActiveAgencyTests`](Tests/ActiveAgencyTests.cs) | Manager's Active Agencies page |
-| [`CaseWorkflowTests`](Tests/CaseWorkflowTests.cs) | **Data-changing workflows** across roles: creator adds case/customer/beneficiary → auto-assign to agency → agency admin tasks agent → agent submits → agency submits to company → assessor **approves** / **rejects** (manager sees result). Also creator **withdraw** and agency **decline**. |
+| [`UploadWorkflowTests`](Tests/UploadWorkflowTests.cs) | Creator uploads a case archive, downloads it, then deletes the upload record. |
+| [`AgencyWorkflowTests`](Tests/AgencyWorkflowTests.cs) | Manager bulk-uploads and edits agencies, requests empanelment, company admin approves/rejects, and manager depanels an approved agency. |
+| [`UserWorkflowTests`](Tests/UserWorkflowTests.cs) | Company admin creates a Creator and edits the role to Assessor; agency admin creates a Supervisor and edits the role to Agent. |
+| [`CaseWorkflowTests`](Tests/CaseWorkflowTests.cs) | **Data-changing workflows** across roles: creator adds case/customer/beneficiary → auto-assigns to agency → agency admin tasks agent → agent submits → agency submits to company → assessor **approves** / **rejects** (manager sees result). Each role's case detail page is checked. Also creator **withdraw** and agency **decline**. |
 
 Seeded users (Australian seed, password `R1$kcontrol!`): `admin@localhost.com` (portal admin),
 `admin@insurer.com`, `creator@insurer.com`, `manager@insurer.com`, `assessor@insurer.com`,

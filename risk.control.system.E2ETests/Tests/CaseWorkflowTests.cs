@@ -72,6 +72,7 @@ public class CaseWorkflowTests : E2ETestBase
         var row = await FindRowAsync(caseNumber);
         await (await RowElementAsync(row, "a.btn-info.detail")).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/VendorInvestigation/CaseDetail", RegexOptions.IgnoreCase));
+        await Expect(Page.Locator("body")).ToContainTextAsync(caseNumber);
 
         await Page.Locator("#submit-case").ClickAsync();
         await ConfirmWithdrawDeclineAsync("DECLINE", "declineReasonInput");
@@ -112,6 +113,7 @@ public class CaseWorkflowTests : E2ETestBase
         await (await RowElementAsync(row, "input[name=id]")).CheckAsync();
         await Page.Locator("#allocatedcase").ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/Agent/GetInvestigate", RegexOptions.IgnoreCase));
+        await Expect(Page.Locator("body")).ToContainTextAsync(caseNumber);
 
         var withEvidence = TestSettings.FakeExternalServices;
         if (withEvidence)
@@ -136,6 +138,7 @@ public class CaseWorkflowTests : E2ETestBase
         await (await RowElementAsync(row, "input[name=id]")).CheckAsync();
         await Page.Locator("#allocatedcase").ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/VendorInvestigation/ReportDetail", RegexOptions.IgnoreCase));
+        await Expect(Page.Locator("body")).ToContainTextAsync(caseNumber);
 
         if (withEvidence)
         {
@@ -158,6 +161,7 @@ public class CaseWorkflowTests : E2ETestBase
         await (await RowElementAsync(row, "input[name=id]")).CheckAsync();
         await Page.Locator("#allocatedcase").ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/Assessor/ReportDetail", RegexOptions.IgnoreCase));
+        await Expect(Page.Locator("body")).ToContainTextAsync(caseNumber);
 
         if (withEvidence)
         {
@@ -339,6 +343,7 @@ public class CaseWorkflowTests : E2ETestBase
         await Page.Locator("#create").ClickAsync();
         await ConfirmAsync("Add Case");
         await Expect(Page).ToHaveURLAsync(new Regex("/Creator/Details", RegexOptions.IgnoreCase), new() { Timeout = 15_000 });
+        await Expect(Page.Locator("body")).ToContainTextAsync(caseNumber);
 
         // Customer
         await Page.Locator("#add-customer").ClickAsync();
