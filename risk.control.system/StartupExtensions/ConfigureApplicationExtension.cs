@@ -3,6 +3,8 @@ using System.Threading.RateLimiting;
 using AspNetCoreHero.ToastNotification;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.ResponseCompression;
+using System.IO.Compression;
 using SmartBreadcrumbs.Extensions;
 
 namespace risk.control.system.StartupExtensions
@@ -16,6 +18,18 @@ namespace risk.control.system.StartupExtensions
                 options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
             });
             services.AddMemoryCache();
+            services.AddResponseCompression(options =>
+            {
+                options.EnableForHttps = true;
+                options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(new[]
+                {
+                    "application/javascript",
+                    "application/json",
+                    "image/svg+xml"
+                });
+            });
+            services.Configure<BrotliCompressionProviderOptions>(options => options.Level = CompressionLevel.Fastest);
+            services.Configure<GzipCompressionProviderOptions>(options => options.Level = CompressionLevel.Fastest);
             services.AddHsts(options =>
             {
                 options.MaxAge = TimeSpan.FromDays(365);       // 1 year

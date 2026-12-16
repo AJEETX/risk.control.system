@@ -302,6 +302,15 @@ $(document).ready(function () {
                 },
                 onContentReady: function () {
                     this.$content.find('#withdrawReasonInput').trigger('focus');
+                    var $textarea = this.$content.find('#withdrawReasonInput');
+                    var $error = this.$content.find('#withdrawReasonError');
+
+                    $textarea.on('input paste', function () {
+                        if (($(this).val() || '').trim().length > 0) {
+                            $textarea.removeClass('is-invalid');
+                            $error.addClass('d-none');
+                        }
+                    });
                 }
             });
         }

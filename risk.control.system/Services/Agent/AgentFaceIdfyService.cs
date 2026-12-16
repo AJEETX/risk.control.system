@@ -21,7 +21,8 @@ internal class AgentFaceIdfyService(ApplicationDbContext context,
     IHttpClientService httpClientService,
     ICustomApiClient customApiCLient,
         IAwsFaceImageCheckService awsFaceImageCheckService,
-    IFaceMatchService faceMatchService) : IAgentFaceIdfyService
+    IFaceMatchService faceMatchService,
+    IBase64FileService base64FileService) : IAgentFaceIdfyService
 {
     private readonly ApplicationDbContext _context = context;
     private readonly IAgentCaseDetailService _caseService = caseService;
@@ -33,6 +34,7 @@ internal class AgentFaceIdfyService(ApplicationDbContext context,
     private readonly ICustomApiClient _customApiClient = customApiCLient;
     private readonly IFaceMatchService _faceMatchService = faceMatchService;
     private readonly IAwsFaceImageCheckService _awsFaceImageCheckService = awsFaceImageCheckService;
+    private readonly IBase64FileService _base64FileService = base64FileService;
     public async Task<AppiCheckifyResponse> CaptureAgentId(FaceData data)
     {
         var caseDetail = await _caseService.GetCaseById(data.CaseId);
@@ -97,7 +99,7 @@ internal class AgentFaceIdfyService(ApplicationDbContext context,
             var expectedCoords = VerificationHelper.GetExpectedCoordinates(caseDetail);
 
             // 3. Parallel Service Calls (Orchestration)
-            var registeredImage = await File.ReadAllBytesAsync(Path.Combine(_env.ContentRootPath, agent!.ProfilePictureUrl!));
+            var registeredImage = await _base64FileService.GetByteFileAsync(agent?.ProfilePictureUrl ?? string.Empty);
 
             var faceTask = _faceMatchService.GetFaceMatchAsync(registeredImage, faceBytes);
             var faceDetailTask = _faceMatchService.GetPersonDetailFromFace(faceBytes);
@@ -151,3 +153,4 @@ internal class AgentFaceIdfyService(ApplicationDbContext context,
         return AgentFaceIdfyHelper.CreateResponse(claim, agentIdReport, fallback);
     }
 }
+

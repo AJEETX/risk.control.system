@@ -54,9 +54,9 @@ namespace risk.control.system.Controllers.Manager
         [HttpPost]
         [ValidateAntiForgeryToken]
         [RequestSizeLimit(25 * 1024 * 1024)]
-        public async Task<IActionResult> Upload(IFormFile file, CancellationToken cancellationToken)
+        public async Task<IActionResult> Upload(IFormFile postedFile, CancellationToken cancellationToken)
         {
-            var result = await _agencyBulkUploadService.UploadAsync(file, User.Identity?.Name, cancellationToken);
+            var result = await _agencyBulkUploadService.UploadAsync(postedFile, User.Identity?.Name, cancellationToken);
             if (!result.IsSuccess)
             {
                 var userEmail = User.Identity?.Name!;

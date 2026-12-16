@@ -31,6 +31,7 @@ public static class BusinessServiceExtension
 
         //services.AddHttpClient(Options.DefaultName).AddPolicyHandler(retryPolicy);
         services.AddHttpClient();
+        services.AddScoped<IAgencyManageUploadService, AgencyManageUploadService>();
         services.AddScoped<IAgencyBulkUploadService, AgencyBulkUploadService>();
         services.AddScoped<IProcessKycDocumentService, ProcessKycDocumentService>();
         services.AddScoped<IManageDocumentIdfyService, ManageDocumentIdfyService>();

@@ -7,7 +7,7 @@ namespace risk.control.system.Services.Creator
 {
     public interface IUploadFileDataProcessor
     {
-        Task Process(ApplicationUser companyUser, List<UploadCase> validRecords, int totalClaimsCreated, FileOnFileSystemModel uploadFileData, string url, List<string> errors, bool uploadAndAssign = false);
+        Task<bool> Process(ApplicationUser companyUser, List<UploadCase> validRecords, int totalClaimsCreated, FileOnFileSystemModel uploadFileData, string url, List<string> errors, bool uploadAndAssign = false);
     }
 
     internal class UploadFileDataProcessor(ApplicationDbContext context,
@@ -20,7 +20,7 @@ namespace risk.control.system.Services.Creator
         private readonly ILogger<UploadFileDataProcessor> _logger = logger;
         private readonly ICaseNotificationService _caseNotificationService = caseNotificationService;
 
-        public async Task Process(ApplicationUser companyUser, List<UploadCase> validRecords, int totalClaimsCreated, FileOnFileSystemModel uploadFileData, string url, List<string> errors, bool uploadAndAssign = false)
+        public async Task<bool> Process(ApplicationUser companyUser, List<UploadCase> validRecords, int totalClaimsCreated, FileOnFileSystemModel uploadFileData, string url, List<string> errors, bool uploadAndAssign = false)
         {
             try
             {
@@ -30,7 +30,7 @@ namespace risk.control.system.Services.Creator
                     await _uploadFileStatusService.SetFileUploadFailure(uploadFileData, errorString, uploadAndAssign);
                     await _context.SaveChangesAsync();
                     await _caseNotificationService.NotifyFileUpload(companyUser.Email!, uploadFileData, url);
-                    return;
+                    return false;
                 }
 
                 if (errors.Count != 0)
@@ -40,7 +40,7 @@ namespace risk.control.system.Services.Creator
                     await _uploadFileStatusService.SetFileUploadFailure(uploadFileData, $"{errorString}", uploadAndAssign);
                     await _context.SaveChangesAsync();
                     await _caseNotificationService.NotifyFileUpload(companyUser.Email!, uploadFileData, url);
-                    return;
+                    return false;
                 }
 
                 if (validRecords.Count == 0)
@@ -50,13 +50,14 @@ namespace risk.control.system.Services.Creator
                     await _uploadFileStatusService.SetFileUploadFailure(uploadFileData, errorString, uploadAndAssign);
                     await _context.SaveChangesAsync();
                     await _caseNotificationService.NotifyFileUpload(companyUser.Email!, uploadFileData, url);
-                    return;
+                    return false;
                 }
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing uploaded file for {UserEmail}", companyUser.Email);
             }
+            return true;
         }
     }
 }

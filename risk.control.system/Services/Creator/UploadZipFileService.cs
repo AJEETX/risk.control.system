@@ -28,6 +28,7 @@ namespace risk.control.system.Services.Creator
             try
             {
                 await using var context = await _contextFactory.CreateDbContextAsync();
+
                 var companyUser = await context.ApplicationUser.AsNoTracking().Include(u => u.ClientCompany).FirstOrDefaultAsync(c => c.Email == userEmail);
 
                 var uploadFileData = await context.FilesOnFileSystem.FirstOrDefaultAsync(f => f.Id == uploadId && f.CompanyId == companyUser!.ClientCompanyId && f.UploadedBy == userEmail && !f.Deleted);
@@ -36,7 +37,12 @@ namespace risk.control.system.Services.Creator
 
                 var totalClaimsCreated = await context.Investigations.CountAsync(c => !c.Deleted && c.ClientCompanyId == companyUser!.ClientCompanyId);
 
-                await _uploadFileDataProcessor.Process(companyUser!, validRecords, totalClaimsCreated, uploadFileData!, url, errors, uploadAndAssign);
+                var isProcessed = await _uploadFileDataProcessor.Process(companyUser!, validRecords, totalClaimsCreated, uploadFileData!, url, errors, uploadAndAssign);
+
+                if (!isProcessed)
+                {
+                    return;
+                }
 
                 await _uploadFileInitiator.StartProcess(companyUser!, validRecords, zipFileByteData, uploadFileData!, totalClaimsCreated, url, uploadAndAssign);
             }

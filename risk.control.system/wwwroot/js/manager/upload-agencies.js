@@ -3,7 +3,7 @@
     $("#agency-upload-button").prop("disabled", true);
 
     // Enable button only when a file is selected
-    $("#file").on("change", function () {
+    $("#postedFile").on("change", function () {
         if ($(this).val()) {
             $("#agency-upload-button").prop("disabled", false);
         } else {
