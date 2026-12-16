@@ -552,11 +552,7 @@ namespace risk.control.system.Services.Api
             if (uploadId > 0)
             {
                 var file = await _context.FilesOnFileSystem.AsNoTracking().Include(c => c.CaseIds).FirstOrDefaultAsync(f => f.Id == uploadId && f.CompanyId == companyUser.ClientCompanyId && f.UploadedBy == userEmail && !f.Deleted);
-                if (file == null)
-                {
-                    return (null!);
-                }
-                if (file.CaseIds != null && file.CaseIds.Count > 0)
+                if (file?.CaseIds is { Count: > 0 })
                 {
                     totalReadyToAssign += file.CaseIds.Count;
                 }
