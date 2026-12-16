@@ -282,20 +282,18 @@ namespace risk.control.system.Services.Creator
                 .GetCultureByCountry(user.ClientCompany!.Country!.Code.ToUpper())
                 .NumberFormat.CurrencySymbol;
 
-            // Fetch Dropdowns (Parallelized for performance)
-            var enablersTask = _context.CaseEnabler.AsNoTracking().OrderBy(s => s.Code).ToListAsync();
-            var costCentresTask = _context.CostCentre.AsNoTracking().OrderBy(s => s.Code).ToListAsync();
-            var serviceTypesTask = _context.InvestigationServiceType.AsNoTracking().OrderBy(s => s.Code).ToListAsync();
+            // EF Core DbContexts do not support concurrent operations. Execute these read-only lists in sequence.
+            var enablers = await _context.CaseEnabler.AsNoTracking().OrderBy(s => s.Code).ToListAsync();
+            var costCentres = await _context.CostCentre.AsNoTracking().OrderBy(s => s.Code).ToListAsync();
+            var serviceTypes = await _context.InvestigationServiceType.AsNoTracking().OrderBy(s => s.Code).ToListAsync();
 
-            await Task.WhenAll(enablersTask, costCentresTask, serviceTypesTask);
-
-            dto.CaseEnablers = enablersTask.Result.Select(s => new SelectListItem
+            dto.CaseEnablers = enablers.Select(s => new SelectListItem
             { Text = s.Name, Value = s.CaseEnablerId.ToString(), Selected = s.CaseEnablerId == dto.CaseEnablerId });
 
-            dto.CostCentres = costCentresTask.Result.Select(s => new SelectListItem
+            dto.CostCentres = costCentres.Select(s => new SelectListItem
             { Text = s.Name, Value = s.CostCentreId.ToString(), Selected = s.CostCentreId == dto.CostCentreId });
 
-            dto.InvestigationServiceTypes = serviceTypesTask.Result
+            dto.InvestigationServiceTypes = serviceTypes
                 .Where(i => dto.InsuranceType == null || i.InsuranceType == dto.InsuranceType)
                 .Select(s => new SelectListItem { Text = s.Name, Value = s.InvestigationServiceTypeId.ToString(), Selected = s.InvestigationServiceTypeId == dto.InvestigationServiceTypeId });
 
